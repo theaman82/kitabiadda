@@ -42,7 +42,7 @@
 
                     <span class="font-medium">Category</span>
                 </a>
-                <a href="#" wire:navigate
+                <a href="{{route('authors.create')}}" wire:navigate
                     class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors mb-1 bg-blue-50 text-blue-600 border-r-2 border-blue-500">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="size-6">
