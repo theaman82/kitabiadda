@@ -11,9 +11,9 @@ Route::get('/', function () {
 });
 
 // admin routes
-Route::prefix('/admin')->group(function(){
-    Route::get('/',Dashboard::class)->name('dashboard');
-    Route::get('/categories/index',Index::class)->name('categories.index');
+Route::prefix('/admin')->group(function () {
+    Route::get('/', Dashboard::class)->name('dashboard');
+    Route::get('/categories/index', Index::class)->name('categories.index');
     Route::get('/categories/create',Create::class)->name('categories.create');
      Route::get('/author/create', \App\Livewire\Admin\Author\Create::class)->name('authors.create');
 });
