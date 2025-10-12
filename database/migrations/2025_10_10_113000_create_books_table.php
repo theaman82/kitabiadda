@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('title');
             $table->string('slug')->unique();
             $table->foreignId('category_id')->constrained()->onDelete('cascade');
-            $table->foreignId('subcategory_id')->constrained()->onDelete('cascade');
             $table->foreignId('author_id')->constrained()->onDelete('cascade');
             $table->string('edition')->nullable();
             $table->string('publisher')->nullable();
@@ -27,8 +26,11 @@ return new class extends Migration
             $table->string('mrp')->nullable();
             $table->string('price');
             $table->enum('condition', ['new', 'old',])->nullable();
-            $table->string('quantity');
             $table->string('sku')->nullable();
+            $table->string('quantity');
+            $table->string('height')->nullable();
+            $table->string('width')->nullable();
+            $table->string('weight')->nullable();
             $table->timestamps();
         });
     }

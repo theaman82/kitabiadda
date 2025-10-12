@@ -6,23 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Book extends Model
 {
-    protected $fillable = [
-        'title',
-        'slug',
-        'category_id',
-        'subcategory_id',
-        'author_id',
-        'edition',
-        'publisher',
-        'language',
-        'total_pages',
-        'isbn',
-        'description',
-        'mrp',
-        'price',
-        'condition',
-        'quantity',
-        'sku',
+    protected $guarded = [
     ];
 
     // public function category()
