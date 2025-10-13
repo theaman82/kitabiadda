@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\Author\Index as AuthorIndex;
+use App\Livewire\Admin\Books\AddBook;
 use App\Livewire\Admin\Categories\Create;
 use App\Livewire\Admin\Categories\Index;
 use App\Livewire\Admin\Dashboard;
@@ -23,5 +24,5 @@ Route::prefix('/admin')->group(function () {
     Route::get('author/index',Show::class)->name('authors.index');
     Route::get('author/view/{authorId}', View::class)->name('authors.view');
    Route::get('author/edit/{author}', Edit::class)->name('authors.edit');
-
+    Route::get('books/create',AddBook::class)->name('books.add');
 });
