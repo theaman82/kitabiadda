@@ -22,11 +22,7 @@ return new class extends Migration
             $table->string('razorpay_payment_id')->nullable();
             $table->string('razorpay_order_id')->nullable();
             $table->string('razorpay_signature')->nullable();
-            $table->string('notes')->nullable();
-            
-            $table->
-
-
+            $table->text('notes')->nullable();
             $table->timestamps();
         });
     }
