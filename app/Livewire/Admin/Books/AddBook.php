@@ -2,20 +2,25 @@
 
 namespace App\Livewire\Admin\Books;
 
+use App\Helpers\ImageKitHelper;
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\Book_images;
 use App\Models\Category;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class AddBook extends Component
 {
+    use WithFileUploads;
     public $currentStep = 1;
     public $totalSteps = 3;
 
     public $title, $slug, $category_id, $author_id, $edition, $publisher, $language, $total_pages, $isbn, $description, $mrp, $price, $condition, $quantity, $sku, $height, $width, $weight;
 
+    public $images = [];
     public function updatedTitle($value)
     {
         $this->slug = Str::slug($value);
@@ -82,11 +87,13 @@ class AddBook extends Component
             'quantity' => 'required|integer|min:0',
             'height' => 'nullable',
             'width' => 'nullable',
-            'weight' => 'nullable'
+            'weight' => 'nullable',
+            'images' => 'required|array|min:1|max:4',
+            'images.*' => 'image|max:2048',
         ]);
 
-        // Save the book
-        Book::create([
+
+        $book = Book::create([
             'title' => $this->title,
             'slug' => $this->slug,
             'sku' => $this->sku,
@@ -106,9 +113,43 @@ class AddBook extends Component
             'width' => $this->width,
             'weight' => $this->weight,
         ]);
+        $imageUrls = [];
+        $imageFileIds = [];
 
+        if ($this->images && is_array($this->images)) {
+            foreach ($this->images as $image) {
+                try {
+                    $uploadResult = ImageKitHelper::uploadImage(
+                        $image,
+                        'Kitabiadda/books/'
+                    );
+
+                    if ($uploadResult) {
+                        $imageUrls[] = $uploadResult['url'];
+                        $imageFileIds[] = $uploadResult['fileId'];
+                    } else {
+                        $this->dispatch('error', message: 'Image Upload Failed');
+                        return;
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Image upload error: ' . $e->getMessage());
+                    $this->dispatch('Image upload failed: ' . $e->getMessage());
+                    return;
+                }
+            }
+        }
+
+        foreach ($imageUrls as $key => $imageUrl) {
+            Book_images::create([
+                'book_id' => $book->id,
+                'image_path' => $imageUrl,
+                'image_file_id' => $imageFileIds[$key],
+            ]);
+        }
         $this->dispatch('notify', message: 'Book Added Successfully');
         $this->resetExcept('currentStep');
         $this->currentStep = 1;
     }
+
+
 }
