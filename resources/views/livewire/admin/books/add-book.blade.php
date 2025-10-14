@@ -20,7 +20,7 @@
                     <div class="text-center w-1/3">
                         <div
                             class="{{ $currentStep >= $step ? 'bg-[#7D6E83] text-white' : 'bg-white text-gray-500 border border-gray-300' }}
-                                    w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 transition-all duration-300 font-medium">
+                                        w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 transition-all duration-300 font-medium">
                             @if ($currentStep > $step)
                                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd"
@@ -38,7 +38,7 @@
                 @endforeach
             </div>
         </div>
-        <form wire:submit="submit">
+        <form wire:submit.prevent="submit">
             <!-- STEP 1 -->
             @if ($currentStep == 1)
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -202,6 +202,22 @@
                         <input type="text" wire:model="weight" class="w-full border rounded-lg p-2.5">
                         @error('weight') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
                     </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-purple-700 mb-1">Add Images</label>
+                    <input type="file" accept="image/*" multiple wire:model="images"
+                        class="block w-full text-sm text-purple-700 border border-purple-100 rounded-lg shadow-sm">
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        @if($images)
+                            @foreach($images as $image)
+                                <img src="{{ $image->temporaryUrl() }}"
+                                    class="h-24 w-24 object-cover rounded border border-pink-200 shadow" alt="Preview">
+                            @endforeach
+                        @endif
+                    </div>
+                    @error('images.*')
+                        <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="mt-6 flex justify-between">
