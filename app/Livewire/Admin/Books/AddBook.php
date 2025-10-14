@@ -26,7 +26,7 @@ class AddBook extends Component
             $sku = 'BOOK-' . strtoupper(Str::random(8));
         } while (Book::where('sku', $sku)->exists());
 
-        $this->sku = $sku; 
+        $this->sku = $sku;
     }
     #[Layout('components.layouts.admin')]
     public function render()
@@ -107,7 +107,7 @@ class AddBook extends Component
             'weight' => $this->weight,
         ]);
 
-        session()->flash('success', 'Book added successfully!');
+        $this->dispatch('notify', message: 'Book Added Successfully');
         $this->resetExcept('currentStep');
         $this->currentStep = 1;
     }
