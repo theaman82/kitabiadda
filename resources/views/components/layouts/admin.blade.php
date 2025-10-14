@@ -23,10 +23,6 @@
             <div class="p-4 flex flex-col items-center border-b border-[#F8EDE3]">
                 <h1 class="text-xl font-bold text-gray-700">{{ env('APP_NAME') }}</h1>
             </div>
-
-            <!-- Sidebar -->
-
-
             <!-- Navigation -->
             <nav class="flex-1 flex flex-col px-4 py-2 space-y-1 h-[80vh] w-64 bg-[#F8EDE3] shadow-md">
                 <!-- Dashboard -->
