@@ -1,4 +1,4 @@
-<div>
+<div >
     @if ($showModal)
         <div class="fixed inset-0 bg-gray-800 bg-opacity-60 flex items-center justify-center z-50 px-4">
             <div class="w-full max-w-lg bg-[#E7F2EF] p-6 rounded-lg">
