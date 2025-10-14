@@ -131,7 +131,7 @@
                 </div>
             </header>
             <!-- Main Dashboard Content -->
-            <main class="flex-1 p-6 overflow-y-auto">
+            <main class="flex-1  overflow-y-auto">
                 {{ $slot }}
             </main>
         </div>
