@@ -24,5 +24,5 @@ Route::prefix('/admin')->group(function () {
     Route::get('author/index',Show::class)->name('authors.index');
     Route::get('author/view/{authorId}', View::class)->name('authors.view');
    Route::get('author/edit/{author}', Edit::class)->name('authors.edit');
-    Route::get('books/create',AddBook::class)->name('books.add');
+    Route::get('books/create',AddBook::class)->name('admin.books.add');
 });
