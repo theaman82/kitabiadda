@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Author;
 
+use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use App\Models\Author;
@@ -57,6 +58,7 @@ class Create extends Component
             $filename = time() . '.' . $this->profile_photo->getClientOriginalExtension();
             $this->profile_photo->storeAs('authors', $filename, 'public');
             $validatedData['profile_photo'] = $filename;
+            Cache();
         }
 
         // Convert genre array to JSON

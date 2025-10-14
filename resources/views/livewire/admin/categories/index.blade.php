@@ -1,4 +1,4 @@
-<div class="max-w-6xl mx-auto  px-4">
+<div class="max-w-6xl mx-auto mt-5  px-4">
     @if (session('success'))
         <div class="bg-[#A1C2BD]  text-white p-3 mb-4 rounded">
             {{ session('success') }}

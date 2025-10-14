@@ -30,14 +30,14 @@
                 <!-- Navigation -->
                 <nav class="flex-1 flex flex-col px-4 py-2 space-y-1 h-[80vh] w-64 bg-[#F8EDE3] shadow-md">
                     <!-- Dashboard -->
-                    <a href="#" wire:navigate
+                    <a href="{{route('dashboard')}}" wire:navigate
                         class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="w-6 h-6">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
                         </svg>
-                        <span class="font-medium">Dashboard</span>
+                        <span  class="font-medium">Dashboard</span>
                     </a>
 
                     <!-- Category -->
@@ -91,7 +91,7 @@
                 </div>
             </header>
             <!-- Main Dashboard Content -->
-            <main class="flex-1 p-6 overflow-y-auto">
+            <main class="flex-1  overflow-y-auto">
                 {{ $slot }}
             </main>
         </div>
