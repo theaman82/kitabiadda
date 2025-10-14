@@ -65,27 +65,32 @@
 
         {{-- Genre --}}
         <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Genre</label>
-            <select wire:model="genre" multiple
-                class="w-full rounded-xl border border-gray-300 focus:border-blue-500 focus:ring focus:ring-blue-100 p-3 text-gray-700 bg-white">
-                <option value="Fiction">Fiction</option>
-                <option value="Non-fiction">Non-fiction</option>
-                <option value="Science">Science</option>
-                <option value="Biography">Biography</option>
-                <option value="Poetry">Poetry</option>
-            </select>
-            <p class="text-xs text-gray-500 mt-2">
-                💡 Hold <kbd class="px-1 py-0.5 bg-gray-100 border rounded text-gray-700 text-[11px]">Ctrl</kbd> or
-                <kbd class="px-1 py-0.5 bg-gray-100 border rounded text-gray-700 text-[11px]">Cmd</kbd> to select multiple.
-            </p>
+            <!-- Genre Section -->
+            <!-- Genre Section -->
+            <div class="w-full max-w-md">
+                <label class="block text-sm font-semibold text-gray-800 mb-3">Genre</label>
 
+                <div
+                    class="relative max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-4 shadow-sm scrollbar-thin scrollbar-thumb-blue-400 scrollbar-track-gray-100">
+                    <div class="grid grid-cols-2 gap-3">
+                        @foreach ($categories as $cat)
+                            <label
+                                class="flex items-center space-x-3 p-3 rounded-lg border border-gray-200 bg-white shadow-sm hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 cursor-pointer">
+                                <input type="checkbox" value="{{ $cat->name }}" wire:model="genre"
+                                    class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 focus:ring-offset-2">
+                                <span class="text-gray-700 text-sm font-medium">{{ $cat->name }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
             @if(!empty($genre))
                 <div class="flex flex-wrap gap-2 mt-3">
                     @foreach($genre as $selected)
                         <span
                             class="inline-flex items-center px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-full shadow-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1 text-blue-500"
-                                viewBox="0 0 20 20" fill="currentColor">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1 text-blue-500" viewBox="0 0 20 20"
+                                fill="currentColor">
                                 <path fill-rule="evenodd"
                                     d="M16.704 5.29a1 1 0 00-1.414 0L8 12.586 4.707 9.293a1 1 0 10-1.414 1.414l4 4a1 1 0 001.414 0l8-8a1 1 0 000-1.414z"
                                     clip-rule="evenodd" />
@@ -118,15 +123,13 @@
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">Status</label>
             <div class="flex items-center gap-3">
-                <button type="button"
-                    wire:click="$set('status', '{{ $status === 'active' ? 'inactive' : 'active' }}')"
+                <button type="button" wire:click="$set('status', '{{ $status === 'active' ? 'inactive' : 'active' }}')"
                     class="relative inline-flex items-center h-6 w-12 rounded-full transition-all duration-300 focus:outline-none
                     {{ $status === 'active' ? 'bg-green-500' : 'bg-gray-300' }}">
                     <span class="inline-block h-5 w-5 transform bg-white rounded-full shadow-md transition-transform duration-300
                         {{ $status === 'active' ? 'translate-x-6' : 'translate-x-1' }}"></span>
                 </button>
-                <span
-                    class="text-sm font-semibold {{ $status === 'active' ? 'text-green-600' : 'text-gray-500' }}">
+                <span class="text-sm font-semibold {{ $status === 'active' ? 'text-green-600' : 'text-gray-500' }}">
                     {{ ucfirst($status) }}
                 </span>
             </div>

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Author;
 
 use App\Models\Author;
+use App\Models\Category;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -24,11 +25,12 @@ class Edit extends Component
     public $education;
     public $language;
     public $status;
+    public $categories;
 
     public function mount(Author $author)
     {
         $this->author = $author;
-
+ 
         $this->name = $author->name;
         $this->bio = $author->bio;
         $this->dob = $author->dob;
@@ -36,6 +38,8 @@ class Edit extends Component
         $this->education = $author->education;
         $this->language = $author->language;
         $this->status = $author->status;
+
+        $this->categories = Category::orderBy('name')->get();
     }
 
     public function updateAuthor()
@@ -67,9 +71,13 @@ class Edit extends Component
         ]);
 
         session()->flash('message', 'Author updated successfully!');
-        $this->showEditModal = false;
+        return redirect()->to('/admin/author/index');
     }
 
+    public function cancel()
+{
+    return redirect()->to('/admin/author/index');
+}
     public function render()
     {
         return view('livewire.admin.author.edit');

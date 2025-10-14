@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use App\Models\Author;
+use App\Models\Category;
 use Livewire\Attributes\Validate;
 use Livewire\WithFileUploads;
 
@@ -33,6 +34,8 @@ class Create extends Component
     #[Validate('required|in:active,inactive')]
     public $status = 'active';
 
+    public $categories;
+
     // Validation rules
     // protected function rules()
     // {
@@ -49,11 +52,14 @@ class Create extends Component
     // }
 
     // Save Author
+    public function mount(){
+        $this->categories = Category::orderBy('name')->get();
+    }
     public function save()
     {
         $validatedData = $this->validate();
 
-        // Handle file upload
+     
         if ($this->profile_photo) {
             $filename = time() . '.' . $this->profile_photo->getClientOriginalExtension();
             $this->profile_photo->storeAs('authors', $filename, 'public');
@@ -61,17 +67,17 @@ class Create extends Component
             Cache();
         }
 
-        // Convert genre array to JSON
+    
           $validatedData['genre'] = json_encode($this->genre);
 
-        // Store in database
+  
         Author::create($validatedData);
 
-        // Reset form fields but keep status as default
+      
         $this->reset(['name','bio','profile_photo','dob','genre','education','language']);
         $this->status = 'active';
 
-        // Flash message
+   
         session()->flash('message', 'Author created successfully!');
     }
 
