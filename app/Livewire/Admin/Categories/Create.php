@@ -11,6 +11,8 @@ use Livewire\Component;
 
 class Create extends Component
 {
+      
+
     #[Layout('components.layouts.admin')]
     #[Validate('required|min:3|unique:categories,name')]
     public $name;
@@ -24,6 +26,8 @@ class Create extends Component
     public $status = true;
 
     public $showModal = false;
+
+
 
 
 
@@ -56,7 +60,7 @@ class Create extends Component
 
     public function render()
     {
-        $categories = Category::all(); // For parent category dropdown
+        $categories = Category::select('id','name')->get(); 
         return view('livewire.admin.categories.create', compact('categories'));
     }
 }
