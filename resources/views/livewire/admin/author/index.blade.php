@@ -5,7 +5,7 @@
                 <h1 class="text-3xl font-bold text-gray-800">Authors</h1>
                 <p class="text-gray-500 mt-1">List of all registered authors with quick actions.</p>
             </div>
-            <a href="{{route('authors.create')}}"
+            <a href="{{ route('authors.create') }}"
                 class="mt-4 sm:mt-0 inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg shadow transition-all duration-200">
                 <i class="fa-solid fa-user-plus"></i>
                 Add New Author
@@ -54,8 +54,8 @@
                                     <!-- Genres -->
                                     <td class="px-6 py-4">
                                         <div class="flex flex-wrap gap-1">
-                                            @if($author->genre)
-                                                @foreach(json_decode($author->genre) as $genre)
+                                            @if ($author->genre)
+                                                @foreach (json_decode($author->genre) as $genre)
                                                     <span
                                                         class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">{{ $genre }}</span>
                                                 @endforeach
@@ -76,7 +76,7 @@
 
                                     <!-- Status -->
                                     <td class="px-6 py-4 text-center">
-                                        @if($author->status === 'active')
+                                        @if ($author->status === 'active')
                                             <span
                                                 class="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700">Active</span>
                                         @else
