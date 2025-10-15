@@ -1,72 +1,107 @@
 <div>
     @if ($showModal)
         <div class="fixed inset-0 bg-gray-800 bg-opacity-60 flex items-center justify-center z-50 px-4">
-            <div class="w-full max-w-lg bg-[#E7F2EF] p-6 rounded-lg">
+            <div class="w-full max-w-lg bg-[#E7F2EF] p-6 rounded-lg border border-[#A1C2BD]">
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#A1C2BD]">
+                    <h2 class="text-xl font-bold text-[#19183B] flex items-center gap-2">
+                        <i class="fas fa-folder-plus"></i>
+                        Create New Category
+                    </h2>
+                    <button 
+                        type="button" 
+                        wire:click="toggleModal"
+                        class="text-[#708993] hover:text-[#19183B] transition-colors"
+                    >
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
                 @if (session('success'))
-                    <div class="bg-[#A1C2BD] text-[#19183B] p-4 mb-4 rounded">
+                    <div class="bg-[#A1C2BD] text-[#19183B] p-3 mb-4 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-check-circle"></i>
                         {{ session('success') }}
                     </div>
                 @endif
 
                 <form wire:submit="save" class="space-y-4">
-                    <div>
-                        <label for="name" class="block text-[#19183B] text-sm mb-1">Category Name</label>
+                    <!-- Category Name -->
+                    <div class="form-group">
+                        <label for="name" class="block text-[#19183B] text-sm font-medium mb-2 flex items-center">
+                            <i class="fas fa-tag text-[#708993] mr-2"></i>
+                            Category Name <span class="text-red-500 ml-1">*</span>
+                        </label>
                         <input 
                             type="text" 
                             id="name" 
                             wire:model.live="name"
-                            class="w-full p-2 border border-[#708993] rounded text-[#19183B] bg-white focus:outline-none focus:border-[#19183B] transition-colors"
+                            class="w-full p-3 border border-[#708993] rounded-lg text-[#19183B] bg-white focus:outline-none focus:border-[#19183B] focus:ring-2 focus:ring-[#19183B]/20 transition-all duration-300"
                             placeholder="Enter category name"
                         >
                         @error('name')
-                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                            <span class="text-red-500 text-xs mt-2 flex items-center">
+                                <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
+                            </span>
                         @enderror
                     </div>
 
-                    <div>
-                        <label for="description" class="block text-[#19183B] text-sm mb-1">Description</label>
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description" class="block text-[#19183B] text-sm font-medium mb-2 flex items-center">
+                            <i class="fas fa-align-left text-[#708993] mr-2"></i>
+                            Description
+                        </label>
                         <textarea 
                             id="description" 
                             wire:model="description"
-                            class="w-full p-2 border border-[#708993] rounded text-[#19183B] bg-white focus:outline-none focus:border-[#19183B] transition-colors resize-y"
+                            class="w-full p-3 border border-[#708993] rounded-lg text-[#19183B] bg-white focus:outline-none focus:border-[#19183B] focus:ring-2 focus:ring-[#19183B]/20 transition-all duration-300 resize-y"
                             rows="4"
-                            placeholder="Enter description"
+                            placeholder="Enter category description (optional)"
                         ></textarea>
                         @error('description')
-                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                            <span class="text-red-500 text-xs mt-2 flex items-center">
+                                <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
+                            </span>
                         @enderror
                     </div>
 
-                    <div>
-                        <label for="parent_id" class="block text-[#19183B] text-sm mb-1">Parent Category</label>
+                    <!-- Parent Category -->
+                    <div class="form-group">
+                        <label for="parent_id" class="block text-[#19183B] text-sm font-medium mb-2 flex items-center">
+                            <i class="fas fa-sitemap text-[#708993] mr-2"></i>
+                            Parent Category
+                        </label>
                         <select 
                             id="parent_id" 
                             wire:model="parent_id"
-                            class="w-full p-2 border border-[#708993] rounded text-[#19183B] bg-white focus:outline-none focus:border-[#19183B] transition-colors"
+                            class="w-full p-3 border border-[#708993] rounded-lg text-[#19183B] bg-white focus:outline-none focus:border-[#19183B] focus:ring-2 focus:ring-[#19183B]/20 transition-all duration-300"
                         >
-                            <option value="">No Parent</option>
+                            <option value="">No Parent (Main Category)</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
                             @endforeach
                         </select>
                         @error('parent_id')
-                            <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
+                            <span class="text-red-500 text-xs mt-2 flex items-center">
+                                <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
+                            </span>
                         @enderror
                     </div>
 
-                    <div class="flex justify-end space-x-3 mt-6">
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end space-x-3 pt-4 mt-4 border-t border-[#A1C2BD]">
                         <button 
                             type="button" 
                             wire:click="toggleModal"
-                            class="px-4 py-2 bg-[#708993] text-white rounded hover:bg-[#19183B] transition-colors text-sm flex items-center"
+                            class="px-5 py-2.5 bg-[#708993] text-white rounded-lg hover:bg-[#5a727a] transition-all duration-300 text-sm font-medium flex items-center gap-2"
                         >
-                            <i class="fas fa-times-circle mr-2"></i> Cancel
+                            <i class="fas fa-times"></i> Cancel
                         </button>
                         <button 
                             type="submit" 
-                            class="px-4 py-2 bg-[#19183B] text-white rounded hover:bg-[#708993] transition-colors text-sm flex items-center"
+                            class="px-5 py-2.5 bg-[#19183B] text-white rounded-lg hover:bg-[#2a2852] transition-all duration-300 text-sm font-medium flex items-center gap-2"
                         >
-                            <i class="fas fa-save mr-2"></i> Save Category
+                            <i class="fas fa-save"></i> Save Category
                         </button>
                     </div>
                 </form>

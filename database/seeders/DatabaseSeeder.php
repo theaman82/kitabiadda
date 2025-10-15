@@ -24,6 +24,13 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CategorySeeder::class,
         ]);
+        $this->call(UserSeeder::class);
+        $this->call(BookSeeder::class);
+        $this->call(CuponSeeder::class);
+        $this->call(AdressSeeder::class);
+        $this->call(OrderSeeder::class);
+        $this->call(OrderItemSeeder::class);
+        $this->call(PaymentSeeder::class);
     }
 
 

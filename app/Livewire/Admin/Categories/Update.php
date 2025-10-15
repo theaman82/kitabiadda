@@ -79,7 +79,7 @@ class Update extends Component
         if (!$this->category_id) {
             $this->showModal = false;
         }
-        $categories = Category::all();
+        $categories = Category::select('id','name')->get();
         return view('livewire.admin.categories.update', ['categories' => $categories]);
     }
 }
