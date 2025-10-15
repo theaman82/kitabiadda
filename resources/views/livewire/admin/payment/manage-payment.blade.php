@@ -10,9 +10,7 @@
         <div class="bg-white rounded-lg shadow p-4">
             <div class="flex items-center">
                 <div class="p-2 bg-blue-100 rounded-lg">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
-                    </svg>
+                   
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Total Payments</p>
@@ -24,9 +22,7 @@
         <div class="bg-white rounded-lg shadow p-4">
             <div class="flex items-center">
                 <div class="p-2 bg-green-100 rounded-lg">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                   
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Paid</p>
@@ -38,9 +34,7 @@
         <div class="bg-white rounded-lg shadow p-4">
             <div class="flex items-center">
                 <div class="p-2 bg-yellow-100 rounded-lg">
-                    <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                   
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Pending</p>
@@ -52,9 +46,7 @@
         <div class="bg-white rounded-lg shadow p-4">
             <div class="flex items-center">
                 <div class="p-2 bg-red-100 rounded-lg">
-                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-                    </svg>
+                   
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Failed</p>
@@ -65,7 +57,7 @@
     </div>
 
     <!-- Total Revenue Card -->
-    <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg shadow p-6 mb-6 text-white">
+    <div class="bg-gray-600 rounded-lg shadow p-6 mb-6 text-white">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-blue-100 text-sm font-medium">Total Revenue</p>
@@ -142,7 +134,7 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    @forelse($payments as $payment)
+                    @forelse($querys as $payment)
                         <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="text-sm font-semibold text-gray-900">#{{ $payment->id }}</div>
@@ -187,7 +179,7 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 @if($payment->payment_date)
-                                    {{ $payment->payment_date->format('M d, Y H:i') }}
+                                    {{ $payment->payment_date }}
                                 @else
                                     <span class="text-gray-400">Not paid</span>
                                 @endif
@@ -266,7 +258,7 @@
 
         <!-- Pagination -->
         <div class="px-4 py-3 bg-gray-50 border-t border-gray-200 sm:px-6">
-            {{ $payments->links() }}
+            {{ $querys->links() }}
         </div>
     </div>
 
