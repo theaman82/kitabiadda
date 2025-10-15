@@ -51,7 +51,7 @@ class ManagePayment extends Component
 
     public function render()
     {
-        $query = Payment::with(['order.user'])
+        $querys = Payment::with(['order.user'])
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('razorpay_payment_id', 'like', '%' . $this->search . '%')
@@ -70,9 +70,8 @@ class ManagePayment extends Component
             ->when($this->methodFilter, function ($query) {
                 $query->where('payment_method', $this->methodFilter);
             })
-            ->latest();
+            ->latest()->paginate(perPage: $this->perPage);
 
-        $payments = $query->paginate($this->perPage);
 
         // Get counts
         $totalPayments = Payment::count();
@@ -83,7 +82,7 @@ class ManagePayment extends Component
         $totalAmount = Payment::where('payment_status', 'paid')->sum('amount');
 
         return view('livewire.admin.payment.manage-payment', [
-            'payments' => $payments,
+            'querys' => $querys,
             'totalPayments' => $totalPayments,
             'paidPayments' => $paidPayments,
             'pendingPayments' => $pendingPayments,

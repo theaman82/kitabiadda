@@ -7,6 +7,7 @@ use App\Livewire\Admin\Categories\Index;
 use App\Livewire\Admin\Coupon\ManageCoupon;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\Order\ManageOrder;
+use App\Livewire\Admin\Payment\ManagePayment;
 use App\Livewire\Admin\User\ManageUser;
 use Illuminate\Support\Facades\Route;
 use \App\Livewire\Admin\Author\Index as Show;
@@ -31,4 +32,5 @@ Route::prefix('/admin')->group(function () {
     Route::get('manage-users', ManageUser::class)->name('manage-users');
     Route::get('/manage-coupons', ManageCoupon::class)->name('manage-coupons');
     Route::get('/manage-orders',ManageOrder::class)->name('manage-orders');
+    Route::get('/manage-payments', ManagePayment::class)->name('manage-payment');
 });
