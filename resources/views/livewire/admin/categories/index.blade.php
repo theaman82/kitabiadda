@@ -1,11 +1,5 @@
 <div class="max-w-6xl mx-auto px-4 py-6">
-    <!-- Success Message -->
-    @if (session('success'))
-        <div class="bg-[#A1C2BD] text-[#19183B] p-4 mb-6 rounded-lg border border-[#A1C2BD] flex items-center gap-2">
-            <i class="fas fa-check-circle"></i>
-            {{ session('success') }}
-        </div>
-    @endif
+   
 
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
