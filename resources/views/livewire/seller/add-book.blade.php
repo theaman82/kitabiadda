@@ -1,5 +1,4 @@
-<div class="min-h-screen bg-[#E7F2EF] py-4 px-2">
-    <div class="max-w-6xl mx-auto">
+<div class="max-w-6xl mx-auto min-h-screen bg-[#E7F2EF] py-4 px-2">
         @section('title')
             Add New Book
         @endsection
@@ -62,16 +61,12 @@
                                 <div class="mt-2 text-sm text-[#19183B] font-medium">
                                     <i class="fas fa-link mr-1"></i> Generated Slug: {{ $slug }}
                                 </div>
-                                @error('slug')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
                             </div>
 
                             <div class="form-group">
                                 <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
                                     <i class="fas fa-barcode text-[#19183B] mr-2 text-sm"></i>
-                                    SKU <span class="text-red-500 ml-1">*</span>
+                                    SKU
                                 </label>
                                 <div class="flex gap-3">
                                     <input type="text" wire:model.live="sku" readonly
@@ -87,10 +82,6 @@
                                         </span>
                                     </button>
                                 </div>
-                                @error('sku')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
                             </div>
                         </div>
 
@@ -146,10 +137,6 @@
                                         <option value="{{ $y }}">{{ $y }}</option>
                                     @endfor
                                 </select>
-                                @error('edition')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
                             </div>
 
                             <div class="form-group">
@@ -157,27 +144,9 @@
                                     <i class="fas fa-print text-[#19183B] mr-2 text-sm"></i>
                                     Publisher
                                 </label>
-
-                                <!-- Use publisher_name instead of publisher_id -->
-                                <input type="text" list="publisherList" wire:model.live="publisher_name"
-                                    placeholder="Type or select publisher (e.g., Lucent, Kiran)"
-                                    class="w-full border border-[#A1C2BD] rounded-lg p-3
-               focus:ring-2 focus:ring-[#19183B]/30
-               focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-
-                                <!-- Datalist for existing publishers -->
-                                <datalist id="publisherList">
-                                    @foreach ($publishers as $publisher)
-                                        <option value="{{ $publisher->name }}">
-                                    @endforeach
-                                </datalist>
-
-                                @error('publisher_name')
-                                    <p class="text-red-500 text-sm mt-1 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
+                                <input type="text" wire:model.live="publisher"
+                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
                             </div>
-
                         </div>
                     </div>
 
@@ -224,10 +193,6 @@
                                 </label>
                                 <input type="number" wire:model.live="total_pages"
                                     class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('total_pages')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
                             </div>
                         </div>
 
@@ -239,55 +204,40 @@
                                 </label>
                                 <input type="text" wire:model.live="isbn"
                                     class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('isbn')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
                             </div>
 
-                            <div class="form-group">
-                                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
-                                    <i class="fas fa-receipt text-[#19183B] mr-2 text-sm"></i>
-                                    MRP (₹)
-                                </label>
-                                <input type="number" step="0.01" wire:model.live="mrp"
-                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('mrp')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center">
-                                        <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- Price Field -->
                             <div class="form-group">
                                 <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
                                     <i class="fas fa-tag text-[#19183B] mr-2 text-sm"></i>
                                     Price (₹) <span class="text-red-500 ml-1">*</span>
                                 </label>
-                                <input type="number" step="0.01" wire:model.live="price"
-                                    class="w-full border @error('price') border-red-500 @else border-[#A1C2BD] @enderror rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
+                                <input type="number" step="0.01" wire:model.live.defer="price"
+                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
                                 @error('price')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center">
-                                        <i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-
-                            <div class="form-group">
-                                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
-                                    <i class="fas fa-align-left text-[#19183B] mr-2 text-sm"></i>
-                                    Description
-                                </label>
-                                <textarea wire:model.live="description" rows="4"
-                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]"></textarea>
-                                @error('description')
                                     <p class="text-red-500 text-sm mt-2 flex items-center"><i
                                             class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
                                 @enderror
                             </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="form-group">
+                                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
+                                    <i class="fas fa-receipt text-[#19183B] mr-2 text-sm"></i>
+                                    MRP (₹)
+                                </label>
+                                <input type="number" step="0.01" wire:model.live.defer="mrp"
+                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
+                                <i class="fas fa-align-left text-[#19183B] mr-2 text-sm"></i>
+                                Description
+                            </label>
+                            <textarea wire:model.live="description" rows="4"
+                                class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]"></textarea>
                         </div>
                     </div>
 
@@ -356,10 +306,6 @@
                                 </label>
                                 <input type="text" wire:model.live="height"
                                     class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('height')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
                             </div>
 
                             <div class="form-group">
@@ -369,10 +315,6 @@
                                 </label>
                                 <input type="text" wire:model.live="width"
                                     class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('width')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
                             </div>
 
                             <div class="form-group">
@@ -382,17 +324,13 @@
                                 </label>
                                 <input type="text" wire:model.live="weight"
                                     class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('weight')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
                             </div>
                         </div>
 
                         <div class="form-group">
                             <label class="block text-sm font-medium text-[#19183B] mb-3 flex items-center">
                                 <i class="fas fa-images text-[#19183B] mr-2"></i>
-                                Add Book Images <span class="text-red-500 ml-1">*</span> (First image will be primary, max 4)
+                                Add Book Images (First image will be primary)
                             </label>
                             <div
                                 class="border-2 border-dashed border-[#A1C2BD] rounded-lg p-6 text-center transition-all duration-300 hover:border-[#19183B] bg-[#E7F2EF]">
@@ -401,7 +339,7 @@
                                 <label for="image-upload" class="cursor-pointer block">
                                     <i class="fas fa-cloud-upload-alt text-3xl text-[#19183B] mb-3"></i>
                                     <p class="text-[#19183B] font-medium">Click to upload images</p>
-                                    <p class="text-[#708993] text-sm mt-1">PNG, JPG, JPEG, WEBP up to 5MB each</p>
+                                    <p class="text-[#708993] text-sm mt-1">PNG, JPG, JPEG up to 5MB each</p>
                                 </label>
                             </div>
 
@@ -427,7 +365,7 @@
                                                 <span
                                                     class="absolute top-2 left-2 bg-[#19183B] text-white text-xs px-2 py-1 rounded">Primary</span>
                                             @endif
-                                            <button type="button" wire:click="$set('images', [])" 
+                                            <button type="button"
                                                 class="absolute -top-2 -right-2 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                                 <i class="fas fa-times text-xs"></i>
                                             </button>
@@ -435,13 +373,9 @@
                                     @endforeach
                                 @endif
                             </div>
-                            @error('images')
-                                <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                        class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                            @enderror
                             @error('images.*')
-                                <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                        class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
+                                <span class="text-red-500 text-sm mt-2 flex items-center"><i
+                                        class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</span>
                             @enderror
                         </div>
                     </div>
@@ -470,4 +404,3 @@
             </form>
         </div>
     </div>
-</div>
