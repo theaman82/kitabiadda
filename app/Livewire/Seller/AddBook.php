@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Admin\Books;
+namespace App\Livewire\Seller;
 
 use App\Helpers\ImageKitHelper;
 use App\Models\Author;
@@ -16,47 +16,66 @@ use Livewire\WithFileUploads;
 class AddBook extends Component
 {
     use WithFileUploads;
+
     public $currentStep = 1;
+
     public $totalSteps = 3;
 
     #[Validate('required|string|min:3')]
     public $title;
+
     #[Validate('required|string|max:255|unique:books,slug')]
     public $slug;
+
     #[Validate('required|exists:categories,id')] // Fixed: was swapped with author
     public $category_id;
+
     #[Validate('required|exists:authors,id')] // Fixed: was swapped with category
     public $author_id;
+
     #[Validate('nullable|string|max:255')]
     public $edition;
+
     #[Validate('nullable|string|max:255')]
     public $publisher;
+
     #[Validate('required|in:English,Hindi,Marathi,Bengali,Tamil')] // Added: required string from options
     public $language;
+
     #[Validate('nullable|integer|min:1')]
     public $total_pages;
+
     #[Validate('nullable|string|max:13|unique:books,isbn')]
     public $isbn;
+
     #[Validate('nullable|string|max:5000')] // Added: reasonable length for description
     public $description;
+
     #[Validate('nullable|numeric|min:0|lt:price')] // Added: MRP > price, numeric
     public $mrp;
+
     #[Validate('required|numeric|min:0.01')] // Added: required, positive
     public $price;
+
     #[Validate('required|in:new,old')]
     public $condition;
+
     #[Validate('required|integer|min:1')]
     public $quantity;
+
     #[Validate('required|string|max:255|unique:books,sku')] // Made required (generated if empty)
     public $sku;
+
     #[Validate('nullable|numeric|min:0')]
     public $height;
+
     #[Validate('nullable|numeric|min:0')]
     public $width;
+
     #[Validate('nullable|numeric|min:0')]
     public $weight;
 
-    public $uploadingImages = false; 
+    public $uploadingImages = false;
 
     public $images = [];
 
@@ -66,27 +85,27 @@ class AddBook extends Component
     }
 
     public function updatedImages()
-{
-    $this->uploadingImages = true;
-    $this->validate([
-        'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-    ]);
-    $this->uploadingImages = false;
-}
+    {
+        $this->uploadingImages = true;
+        $this->validate([
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
+        $this->uploadingImages = false;
+    }
 
     public function generateSku()
     {
         do {
-            $sku = 'BOOK-' . strtoupper(Str::random(8));
+            $sku = 'BOOK-'.strtoupper(Str::random(8));
         } while (Book::where('sku', $sku)->exists());
 
         $this->sku = $sku;
     }
 
-    #[Layout('components.layouts.admin')]
+    #[Layout('components.layouts.seller')]
     public function render()
     {
-        return view('livewire.admin.books.add-book', [
+        return view('livewire.seller.add-book', [
             'categories' => Category::all(),
             'authors' => Author::all(),
         ]);
@@ -204,17 +223,17 @@ class AddBook extends Component
                         $imageFileIds[] = $uploadResult['fileId'];
                     } else {
                         $this->dispatch('error', message: 'Image Upload Failed');
+
                         return;
                     }
                 } catch (\Exception $e) {
-                    \Log::error('Image upload error: ' . $e->getMessage());
-                    $this->dispatch('error', message: 'Image upload failed: ' . $e->getMessage());
+                    \Log::error('Image upload error: '.$e->getMessage());
+                    $this->dispatch('error', message: 'Image upload failed: '.$e->getMessage());
+
                     return;
                 }
             }
         }
-
-        
 
         foreach ($imageUrls as $index => $imageUrl) {
             Book_images::create([
