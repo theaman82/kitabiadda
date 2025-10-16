@@ -23,7 +23,16 @@ Route::name("seller.")->prefix("seller")->group(function () {
     require __DIR__ . "/seller.php";
 });
 
-Route::name('admin')->prefix('admin')->group(function(){
-    require __DIR__ . "/admin.php";
+Route::prefix('admin')->group(function(){
+    Route::get('/', Dashboard::class)->name('dashboard');
+    Route::get('/categories/index', Index::class)->name('categories.index');
+    Route::get('/author/create', Create::class)->name('authors.create');
+    Route::get('author/index', Show::class)->name('authors.index');
+    Route::get('author/view/{authorId}', View::class)->name('authors.view');
+    Route::get('author/edit/{author}', Edit::class)->name('authors.edit');
+    Route::get('manage-users', ManageUser::class)->name('manage-users');
+    Route::get('/manage-coupons', ManageCoupon::class)->name('manage-coupons');
+    Route::get('/manage-orders', ManageOrder::class)->name('manage-orders');
+    Route::get('/manage-payments', ManagePayment::class)->name('manage-payment');
 });
 

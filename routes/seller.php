@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\Admin\Books\AddBook;
+use App\Livewire\Seller\AddBook;
 use App\Livewire\Seller\Dashboard;
 use App\Livewire\Seller\SalesList;
 use Illuminate\Support\Facades\Route;
