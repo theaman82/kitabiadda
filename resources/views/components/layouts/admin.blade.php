@@ -48,7 +48,7 @@
                 </a>
 
                 <!-- Author -->
-                <a href="{{ route('authors.create') }}" wire:navigate
+                <a href="{{ route('authors.index') }}" wire:navigate
                     class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-6 h-6">
@@ -125,7 +125,7 @@
                 </div>
             </header>
             <!-- Main Dashboard Content -->
-            <main class="flex-1  overflow-y-auto">
+            <main class="  overflow-y-auto">
                 {{ $slot }}
             </main>
         </div>
