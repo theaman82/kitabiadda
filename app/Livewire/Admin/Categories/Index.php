@@ -28,8 +28,8 @@ class Index extends Component
     {
         $category = Category::findOrFail($id);
         $category->delete();
+        $this->dispatch('notify-error', message: 'Category deleted successfully.');
 
-        return redirect()->route('categories.index')->with('success','Category deleted succesfully');
        
     }
 
