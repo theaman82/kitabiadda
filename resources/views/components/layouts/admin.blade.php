@@ -4,14 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin | @yield('title')</title>
+    <title>Admin | @yield('title' ?? 'panel')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
         integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <!-- for flash message  -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
-
 
 </head>
 
@@ -49,7 +48,7 @@
                 </a>
 
                 <!-- Author -->
-                <a href="{{ route('authors.create') }}" wire:navigate
+                <a href="{{ route('authors.index') }}" wire:navigate
                     class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-6 h-6">
@@ -59,15 +58,7 @@
                     <span class="font-medium">Authors</span>
                 </a>
 
-                <!-- Manage Books -->
-                <a href="{{ route('admin.books.add') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                        stroke="currentColor" class="w-6 h-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    <span class="font-medium">Manage Books</span>
-                </a>
+               
 
                 <!-- Manage Coupon -->
                 <a href="{{ route('manage-coupons') }}" wire:navigate
@@ -112,6 +103,9 @@
                     </svg>
                     <span class="font-medium">Manage Payments</span>
                 </a>
+                <a href="{{ route('seller.dashboard') }}" wire:navigate
+                    class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all">Login
+                    As Seller</a>
             </nav>
 
             <!-- Footer -->
@@ -131,7 +125,7 @@
                 </div>
             </header>
             <!-- Main Dashboard Content -->
-            <main class="flex-1  overflow-y-auto">
+            <main class="  overflow-y-auto">
                 {{ $slot }}
             </main>
         </div>

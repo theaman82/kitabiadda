@@ -95,8 +95,7 @@
                         <td class="px-4 py-4">
                             <div class="flex items-center gap-3">
                                 <!-- Edit Button -->
-                                <button 
-                                    wire:click="$dispatch('editCategory', { slug: '{{ $cat->slug }}' })"
+                                <button wire:click="$dispatch('toggleModal', { id: {{ $cat->id }} })"
                                     class="text-[#708993] hover:text-[#19183B] transition-colors duration-200 flex items-center gap-1 text-sm font-medium"
                                     title="Edit Category">
                                     <i class="fas fa-edit text-sm"></i>
@@ -129,8 +128,6 @@
             </tbody>
         </table>
         
-        <!-- Include Update Modal Component -->
-        <livewire:admin.categories.update />
     </div>
 
     <!-- Pagination -->
