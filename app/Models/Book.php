@@ -3,24 +3,55 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Book extends Model
 {
-    protected $guarded = [
+  protected $fillable = [
+        'sold_by',
+        'title',
+        'slug',
+        'category_id',
+        'author_id',
+        'edition',
+        'publisher',
+        'language',
+        'total_pages',
+        'isbn',
+        'description',
+        'mrp',
+        'price',
+        'condition',
+        'sku',
+        'quantity',
+        'height',
+        'width',
+        'weight',
+        'status'
     ];
 
-    // public function category()
-    // {
-    //     return $this->belongsTo(Category::class);
-    // }
+    // Relationship with the user who is selling the book
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'sold_by');
+    }
 
-    // public function subcategory()
-    // {
-    //     return $this->belongsTo(Subcategory::class);
-    // }
+    // Relationship with category
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
 
-    // public function author()
-    // {
-    //     return $this->belongsTo(Author::class);
-    // }
+    // Relationship with author
+    public function author(): BelongsTo
+    
+    {
+        return $this->belongsTo(Author::class);
+    }
+
+    protected $casts = [
+        'price' => 'decimal:2',
+        'mrp' => 'decimal:2',
+        'quantity' => 'integer',
+    ];
 }
