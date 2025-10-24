@@ -17,6 +17,7 @@ class BookSeeder extends Seeder
     {
         $books = [
             [
+                'sold_by' => '1',
                 'title' => 'Advanced Chemistry',
                 'slug' => 'advanced-chemistry',
                 'category_id' => 1, // Assuming Science category
@@ -37,6 +38,8 @@ class BookSeeder extends Seeder
                 'weight' => '1.2'
             ],
             [
+                'sold_by' => '1',
+
                 'title' => 'Mathematics for Engineers',
                 'slug' => 'mathematics-for-engineers',
                 'category_id' => 2, // Assuming Mathematics category
@@ -57,6 +60,8 @@ class BookSeeder extends Seeder
                 'weight' => '1.5'
             ],
             [
+                'sold_by' => '2',
+
                 'title' => 'English Grammar Mastery',
                 'slug' => 'english-grammar-mastery',
                 'category_id' => 2, // Assuming Language category
@@ -77,6 +82,8 @@ class BookSeeder extends Seeder
                 'weight' => '0.8'
             ],
             [
+                'sold_by' => '3',
+
                 'title' => 'Physics Fundamentals',
                 'slug' => 'physics-fundamentals',
                 'category_id' => 1, // Science category

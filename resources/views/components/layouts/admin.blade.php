@@ -58,7 +58,7 @@
                     <span class="font-medium">Authors</span>
                 </a>
 
-               
+
 
                 <!-- Manage Coupon -->
                 <a href="{{ route('manage-coupons') }}" wire:navigate
@@ -70,6 +70,16 @@
                     </svg>
                     <span class="font-medium">Manage Coupons</span>
                 </a>
+                <a href="{{ route('manage-seller-books') }}" wire:navigate
+                    class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4.75 4.75h14.5v14.5H4.75V4.75zM8.25 8.25h7.5m-7.5 3h7.5m-7.5 3h4.5" />
+                    </svg>
+                    <span class="font-medium">Manage Seller Book</span>
+                </a>
+
 
                 <!-- Manage Users -->
                 <a href="{{ route('manage-users') }}" wire:navigate

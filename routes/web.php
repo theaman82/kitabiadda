@@ -11,6 +11,7 @@ use App\Livewire\Admin\Order\ManageOrder;
 use App\Livewire\Admin\Order\ViewOrder;
 use App\Livewire\Admin\Payment\ManagePayment;
 use App\Livewire\Admin\Payment\ViewPayment;
+use App\Livewire\Admin\SellBook\ManageSellerBook;
 use App\Livewire\Admin\User\ManageUser;
 use Illuminate\Support\Facades\Route;
 use \App\Livewire\Admin\Author\Index as Show;
@@ -39,5 +40,6 @@ Route::prefix('admin')->group(function(){
     Route::get('/view-order/{id}', ViewOrder::class)->name('view-order');
     Route::get('/manage-payments', ManagePayment::class)->name('manage-payment');
     Route::get('/view-payments/{id}', ViewPayment::class)->name('view-payments');
+    Route::get('/manage-seller-books',ManageSellerBook::class)->name('manage-seller-books');
 });
 
