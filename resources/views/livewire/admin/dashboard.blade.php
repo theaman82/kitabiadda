@@ -32,7 +32,7 @@
                             <i class="fas fa-shopping-cart text-cyan-600"></i>
                         </div>
                     </div>
-                    <p class="text-3xl font-semibold text-slate-800">{{ $totalOrders }}</p>
+                    <p class="text-3xl font-semibold text-slate-800">245</p>
                     <div class="flex items-center mt-2">
                         <i class="fas fa-arrow-up text-emerald-500 mr-1"></i>
                         <span class="text-sm text-emerald-500 font-medium">8% increase</span>
@@ -46,19 +46,10 @@
                             <i class="fas fa-dollar-sign text-amber-600"></i>
                         </div>
                     </div>
-                    <p class="text-3xl font-semibold text-slate-800">₹{{ number_format($totalRevenue, 0, '.', ',') }}
-                    </p>
+                    <p class="text-3xl font-semibold text-slate-800">₹12,450</p>
                     <div class="flex items-center mt-2">
-                        @if ($revenueIncrease > 0)
-                            <i class="fas fa-arrow-up text-emerald-500 mr-1"></i>
-                            <span class="text-sm text-emerald-500 font-medium">{{ $revenueIncrease }}% increase</span>
-                        @elseif ($revenueIncrease < 0)
-                            <i class="fas fa-arrow-down text-red-500 mr-1"></i>
-                            <span class="text-sm text-red-500 font-medium">{{ abs($revenueIncrease) }}% decrease</span>
-                        @else
-                            <i class="fas fa-minus text-gray-500 mr-1"></i>
-                            <span class="text-sm text-gray-500 font-medium">No change</span>
-                        @endif
+                        <i class="fas fa-arrow-up text-emerald-500 mr-1"></i>
+                        <span class="text-sm text-emerald-500 font-medium">15% increase</span>
                     </div>
                 </div>
 
@@ -83,10 +74,9 @@
                 <div class="xl:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex justify-between items-center mb-6">
                         <h2 class="text-xl font-semibold text-slate-800">Recent Orders</h2>
-                        <a href=""
-                            class="text-white bg-teal-600 px-4 py-2 rounded-lg font-medium transition hover:bg-teal-700">
-                            View All
-                        </a>
+                        <button
+                            class="text-white bg-teal-600 px-4 py-2 rounded-lg font-medium transition hover:bg-teal-700">View
+                            All</button>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full">
@@ -100,46 +90,81 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse ($recentOrders as $order)
-                                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                                        <td class="py-4 font-medium text-slate-800">
-                                            #{{ $order->order_id ?? 'ORD-' . str_pad($order->id, 4, '0', STR_PAD_LEFT) }}
-                                        </td>
-                                        <td class="flex items-center py-4">
-                                            <div class="w-8 h-8 rounded-full flex items-center justify-center mr-3"
-                                                style="background-color: {{ \Str::random(6) }}20; color: #{{ \Str::random(6) }}">
-                                                <span class="text-sm font-medium">
-                                                    {{ \Str::substr(optional($order->user)->name ?? 'NA', 0, 2) }}
-                                                </span>
-                                            </div>
-                                            <span class="text-slate-700">{{ $order->user->name ?? 'Guest' }}</span>
-                                        </td>
-                                        <td class="text-slate-600">{{ $order->created_at->format('d M Y') }}</td>
-                                        <td class="font-medium text-slate-800">₹{{ number_format($order->total_amount, 2) }}
-                                        </td>
-                                        <td>
-                                            @php
-                                                $status = strtolower($order->status);
-                                                $badgeClass = match ($status) {
-                                                    'completed' => 'bg-emerald-100 text-emerald-800',
-                                                    'processing' => 'bg-amber-100 text-amber-800',
-                                                    'pending' => 'bg-gray-100 text-gray-800',
-                                                    'cancelled' => 'bg-red-100 text-red-800',
-                                                    default => 'bg-slate-100 text-slate-800',
-                                                };
-                                            @endphp
-                                            <span class="px-3 py-1 {{ $badgeClass }} rounded-full text-sm font-medium">
-                                                {{ ucfirst($status) }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="py-8 text-center text-slate-500">
-                                            No recent orders found.
-                                        </td>
-                                    </tr>
-                                @endforelse
+                                <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 font-medium text-slate-800">#ORD-7842</td>
+                                    <td class="flex items-center py-4">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center mr-3">
+                                            <span class="text-sm font-medium text-teal-700">AH</span>
+                                        </div>
+                                        <span class="text-slate-700">Ahmed Hassan</span>
+                                    </td>
+                                    <td class="text-slate-600">12 May 2023</td>
+                                    <td class="font-medium text-slate-800">₹45.99</td>
+                                    <td><span
+                                            class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-sm font-medium">Completed</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 font-medium text-slate-800">#ORD-7841</td>
+                                    <td class="flex items-center py-4">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center mr-3">
+                                            <span class="text-sm font-medium text-cyan-700">FA</span>
+                                        </div>
+                                        <span class="text-slate-700">Fatima Ali</span>
+                                    </td>
+                                    <td class="text-slate-600">11 May 2023</td>
+                                    <td class="font-medium text-slate-800">₹32.50</td>
+                                    <td><span
+                                            class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-sm font-medium">Completed</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 font-medium text-slate-800">#ORD-7840</td>
+                                    <td class="flex items-center py-4">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center mr-3">
+                                            <span class="text-sm font-medium text-amber-700">OK</span>
+                                        </div>
+                                        <span class="text-slate-700">Omar Khan</span>
+                                    </td>
+                                    <td class="text-slate-600">10 May 2023</td>
+                                    <td class="font-medium text-slate-800">₹67.25</td>
+                                    <td><span
+                                            class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-sm font-medium">Processing</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 font-medium text-slate-800">#ORD-7839</td>
+                                    <td class="flex items-center py-4">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center mr-3">
+                                            <span class="text-sm font-medium text-rose-700">ZA</span>
+                                        </div>
+                                        <span class="text-slate-700">Zainab Ahmed</span>
+                                    </td>
+                                    <td class="text-slate-600">9 May 2023</td>
+                                    <td class="font-medium text-slate-800">₹28.75</td>
+                                    <td><span
+                                            class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-sm font-medium">Completed</span>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 font-medium text-slate-800">#ORD-7838</td>
+                                    <td class="flex items-center py-4">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center mr-3">
+                                            <span class="text-sm font-medium text-teal-700">BR</span>
+                                        </div>
+                                        <span class="text-slate-700">Bilal Raza</span>
+                                    </td>
+                                    <td class="text-slate-600">8 May 2023</td>
+                                    <td class="font-medium text-slate-800">₹54.00</td>
+                                    <td><span
+                                            class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-sm font-medium">Processing</span>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -158,7 +183,8 @@
                             <div
                                 class="flex justify-between items-center p-3 bg-rose-50 rounded-xl border border-rose-100">
                                 <div class="flex items-center">
-                                    <div class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mr-3">
+                                    <div
+                                        class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mr-3">
                                         <i class="fas fa-book text-rose-600"></i>
                                     </div>
                                     <div>
@@ -187,7 +213,8 @@
                             <div
                                 class="flex justify-between items-center p-3 bg-rose-50 rounded-xl border border-rose-100">
                                 <div class="flex items-center">
-                                    <div class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mr-3">
+                                    <div
+                                        class="w-10 h-10 rounded-lg bg-rose-100 flex items-center justify-center mr-3">
                                         <i class="fas fa-book text-rose-600"></i>
                                     </div>
                                     <div>
