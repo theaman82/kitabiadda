@@ -9,8 +9,5 @@ class Coupon extends Model
     protected $guarded = [];
 
 
-     public function canBeDeleted(): bool
-    {
-        return $this->orders_count === 0;
-    }
+    
 }

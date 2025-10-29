@@ -14,12 +14,12 @@ class CategorySeeder extends Seeder  // ✅ Rename seeder to CategorySeeder (bes
     public function run(): void
     {
         $categories = [
-            ['name' => 'Fiction', 'description' => 'Imaginative and narrative stories'],
-            ['name' => 'Non-Fiction', 'description' => 'Books based on real facts and information'],
-            ['name' => 'Children', 'description' => 'Books for kids and young readers'],
-            ['name' => 'Science', 'description' => 'Educational and scientific literature'],
-            ['name' => 'Romance', 'description' => 'Love stories and romantic novels'],
-            ['name' => 'Mystery', 'description' => 'Detective and suspense thrillers'],
+            ['name' => 'Fiction', 'description' => 'Imaginative and narrative stories', 'parent_id' => null],
+            ['name' => 'Non-Fiction', 'description' => 'Books based on real facts and information', 'parent_id' => 1],
+            ['name' => 'Children', 'description' => 'Books for kids and young readers', 'parent_id' => 2],
+            ['name' => 'Science', 'description' => 'Educational and scientific literature', 'parent_id' => 2],
+            ['name' => 'Romance', 'description' => 'Love stories and romantic novels', 'parent_id' => 1],
+            ['name' => 'Mystery', 'description' => 'Detective and suspense thrillers', 'parent_id' => 1],
         ];
 
         foreach ($categories as $data) {

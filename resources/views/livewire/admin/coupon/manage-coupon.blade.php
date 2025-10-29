@@ -84,11 +84,11 @@
                 <tbody class="divide-y divide-gray-300">
                     @forelse($coupons as $coupon)
                         <tr class="hover:bg-gray-50">
-                            <td class="px-4 py-3">
+                            <td class="px-4 py-4">
                                 <div class="text-sm text-gray-800">{{ $coupon->coupon_code }}</div>
                                 <div class="text-xs text-gray-500 capitalize">{{ $coupon->discount_type }}</div>
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="px-4 py-4">
                                 <div class="text-sm text-gray-800">
                                     @if ($coupon->discount_type === 'percentage')
                                         {{ $coupon->discount_value }}%
@@ -99,10 +99,10 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-sm text-gray-600">
+                            <td class="px-4 py-4 text-sm text-gray-600">
                                 ₹{{ number_format($coupon->minimum_purchase_amount, 2) }}
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="px-4 py-4">
                                 <div class="text-sm text-gray-800">
                                     {{ $coupon->start_date }}
                                 </div>
@@ -110,11 +110,12 @@
                                     to {{ $coupon->expiration_date }}
                                 </div>
                             </td>
-                            <td class="px-4 py-3">
+                            <!-- Status -->
+                            <td class="px-4 py-4">
                                 <div class="flex items-center gap-3">
                                     <label class="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" 
-                                               wire:click="toggleStatus('{{ $coupon->id }}')"
+                                               wire:click="toggleStatus({{ $coupon->id }})"
                                                class="sr-only peer" 
                                                {{ $coupon->status ? 'checked' : '' }}
                                                wire:loading.attr="disabled">
@@ -123,23 +124,17 @@
                                     <span class="text-sm text-gray-600">
                                         {{ $coupon->status ? 'Active' : 'Inactive' }}
                                     </span>
-                                    <span wire:loading wire:target="toggleStatus('{{ $coupon->id }}')" class="text-gray-500">
+                                    <span wire:loading wire:target="toggleStatus({{ $coupon->id }})" class="text-gray-500">
                                         ...
                                     </span>
                                 </div>
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="px-4 py-4">
                                 <div class="flex gap-2">
                                     <!-- Edit Button -->
                                     <button wire:click="$dispatch('toggleModal', { id: {{ $coupon->id }} })" 
                                             class="px-2 py-1 text-xs text-blue-600 bg-blue-50 rounded border border-blue-200 hover:bg-blue-100 transition-colors">
                                         Edit
-                                    </button>
-
-                                    <!-- Delete Button -->
-                                    <button wire:click="confirmDelete({{ $coupon->id }})"
-                                            class="px-2 py-1 text-xs text-red-600 bg-red-50 rounded border border-red-200 hover:bg-red-100 transition-colors">
-                                        Delete
                                     </button>
                                 </div>
                             </td>
@@ -165,5 +160,4 @@
     </div>
 
     @livewire('admin.coupon.add-coupon')
-    @livewire('admin.component.delete-modal')
 </div>

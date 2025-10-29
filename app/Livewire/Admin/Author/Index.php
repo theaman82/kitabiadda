@@ -55,7 +55,16 @@ class Index extends Component
         $this->loadAuthors();
         session()->flash('success', 'Author deleted successfully!');
     }
+     public function toggleStatus($id)
+{
+    $author = Author::findOrFail($id);
+    
+    // Toggle between 'active' and 'inactive' enum values
+    $newStatus = $author->status === 'active' ? 'inactive' : 'active';
+    $author->update(['status' => $newStatus]);
 
+    $this->dispatch('notify', message: 'Status updated successfully.');
+}
     public function render()
     {
         return view('livewire.admin.author.index');

@@ -3,6 +3,7 @@
 use App\Livewire\Admin\Author\AddAuthor;
 use App\Livewire\Admin\Author\Index as AuthorIndex;
 use App\Livewire\Admin\Books\AddBook;
+use App\Livewire\Admin\Books\ManageAllBooks;
 use App\Livewire\Admin\Categories\Create;
 use App\Livewire\Admin\Categories\Index;
 use App\Livewire\Admin\Coupon\ManageCoupon;
@@ -11,7 +12,9 @@ use App\Livewire\Admin\Order\ManageOrder;
 use App\Livewire\Admin\Order\ViewOrder;
 use App\Livewire\Admin\Payment\ManagePayment;
 use App\Livewire\Admin\Payment\ViewPayment;
+use App\Livewire\Admin\SellBook\EditSellerBook;
 use App\Livewire\Admin\SellBook\ManageSellerBook;
+use App\Livewire\Admin\SellBook\ViewSellerBook;
 use App\Livewire\Admin\User\ManageUser;
 use Illuminate\Support\Facades\Route;
 use \App\Livewire\Admin\Author\Index as Show;
@@ -41,5 +44,8 @@ Route::prefix('admin')->group(function(){
     Route::get('/manage-payments', ManagePayment::class)->name('manage-payment');
     Route::get('/view-payments/{id}', ViewPayment::class)->name('view-payments');
     Route::get('/manage-seller-books',ManageSellerBook::class)->name('manage-seller-books');
+    Route::get('/view-seller-book/{slug}',ViewSellerBook::class)->name('view-seller-book');
+    Route::get('/edit-seller-book/{slug}',EditSellerBook::class)->name('edit-seller-book');
+    Route::get('/manage-all-books', ManageAllBooks::class)->name('manage-all-books');
 });
 
