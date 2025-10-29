@@ -188,8 +188,20 @@
                     </div>
                     <span class="font-medium text-sm">Payments</span>
                 </a>
+<<<<<<< Updated upstream
 
                 <!-- Login As Seller -->
+=======
+                <a href="{{ route('manage-roles') }}" wire:navigate
+                    class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
+                    </svg>
+                    <span class="font-medium">Manage Roles</span>
+                </a>
+>>>>>>> Stashed changes
                 <a href="{{ route('seller.dashboard') }}" wire:navigate
                     class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group mt-4 border-t border-[#DFD3C3] pt-4">
                     <div class="w-8 h-8 flex items-center justify-center">
@@ -210,6 +222,7 @@
         <!-- Main Content -->
         <div class="flex-1 flex flex-col min-w-0 lg:ml-0">
             <!-- Top Header -->
+<<<<<<< Updated upstream
             <header class="bg-white shadow-sm border-b border-gray-200">
                 <div class="flex items-center justify-between p-4">
                     <div class="flex items-center space-x-4">
@@ -234,6 +247,24 @@
                             <span class="text-sm text-gray-700 hidden sm:block">Admin</span>
                         </div>
                     </div>
+=======
+            <header class="bg-[#7D6E83] text-white p-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl text-[#F8EDE3] font-medium">Admin Dashboard</h2>
+                    @auth
+                        <h2>{{ auth()->user()->name }}</h2>
+                        <!-- Logout -->
+                        <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                            @csrf
+                            <button type="submit"
+                                class="w-full flex items-center space-x-3 text-red-500 hover:bg-red-100 hover:text-red-700 rounded-lg p-3 transition-colors duration-200">
+                                <i class="fas fa-right-from-bracket text-lg"></i>
+                                <span class="font-medium">Logout</span>
+                            </button>
+                        </form>
+                    @endauth
+
+>>>>>>> Stashed changes
                 </div>
             </header>
 
