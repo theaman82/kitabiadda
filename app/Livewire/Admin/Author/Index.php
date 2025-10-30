@@ -3,32 +3,70 @@
 namespace App\Livewire\Admin\Author;
 
 use App\Models\Author;
+use App\Models\Category;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Facades\Storage;
 
-   #[Layout('components.layouts.admin')]
+#[Layout('components.layouts.admin')]
 class Index extends Component
 {
+    public $authors;
+    public $search = '';
+    public $statusFilter = '';
 
-    public $list;
-
-    public function mount(){
-         $this->list = Author::all();
+    public function mount()
+    {
+        $this->loadAuthors();
     }
- 
 
-      public function delete($id)
+    public function loadAuthors()
+    {
+        $query = Author::query();
+
+        if ($this->search) {
+            $query->where('name', 'like', '%' . $this->search . '%')
+                  ->orWhere('bio', 'like', '%' . $this->search . '%');
+        }
+
+        if ($this->statusFilter) {
+            $query->where('status', $this->statusFilter);
+        }
+
+        $this->authors = $query->latest()->get();
+    }
+
+    public function updatedSearch()
+    {
+        $this->loadAuthors();
+    }
+
+    public function updatedStatusFilter()
+    {
+        $this->loadAuthors();
+    }
+
+    public function delete($id)
     {
         $author = Author::findOrFail($id);
         $author->delete();
-        $this->list = Author::all();
-        session()->flash('message', 'Author deleted successfully!');
+        
+        $this->loadAuthors();
+        session()->flash('success', 'Author deleted successfully!');
     }
+     public function toggleStatus($id)
+{
+    $author = Author::findOrFail($id);
+    
+    // Toggle between 'active' and 'inactive' enum values
+    $newStatus = $author->status === 'active' ? 'inactive' : 'active';
+    $author->update(['status' => $newStatus]);
 
+    $this->dispatch('notify', message: 'Status updated successfully.');
+}
     public function render()
     {
-         return view('livewire.admin.author.index', [
-            'list' => $this->list,
-        ]);
+        return view('livewire.admin.author.index');
     }
 }

@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('books', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('sold_by')->constrained('users')->onDelete('cascade');
             $table->string('title');
             $table->string('slug')->unique();
             $table->foreignId('category_id')->constrained()->onDelete('cascade');
@@ -31,6 +32,7 @@ return new class extends Migration
             $table->string('height')->nullable();
             $table->string('width')->nullable();
             $table->string('weight')->nullable();
+             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
         });
     }

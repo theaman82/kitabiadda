@@ -42,7 +42,18 @@
             <header class="bg-[#1B3C53] text-white p-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xl text-[#F8EDE3] font-medium">Seller Dashboard</h2>
-
+                    @auth
+                        <h2>{{ auth()->user()->name }}</h2>
+                        <!-- Logout -->
+                        <form method="POST" action="{{ route('logout') }}" class="mt-auto">
+                            @csrf
+                            <button type="submit"
+                                class="w-full flex items-center space-x-3 text-red-500 hover:bg-red-100 hover:text-red-700 rounded-lg p-3 transition-colors duration-200">
+                                <i class="fas fa-right-from-bracket text-lg"></i>
+                                <span class="font-medium">Logout</span>
+                            </button>
+                        </form>
+                    @endauth
                 </div>
             </header>
             <!-- Main Dashboard Content -->
