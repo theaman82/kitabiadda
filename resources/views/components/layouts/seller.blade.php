@@ -25,7 +25,7 @@
             <!-- Navigation -->
             <nav class="flex-1 flex flex-col px-4 py-2 space-y-1 h-[80vh] w-64 bg-[#456882] shadow-md">
                 <a href="{{ route('seller.dashboard') }}" wire:navigate>Dashboard</a>
-                <a href="{{ route('seller.books.add') }}" wire:navigate>Add Book</a>
+                <a href="{{ route('seller.books.list') }}" wire:navigate>Manage Book</a>
                 <a href="{{ route('seller.sales.list') }}" wire:navigate>Sales</a>
             </nav>
 

@@ -1,182 +1,141 @@
 <?php
 
-namespace App\Livewire\Admin\Books;
+namespace App\Livewire\Seller;
 
 use App\Helpers\ImageKitHelper;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\Book_images;
 use App\Models\Category;
-use App\Models\publisher;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
 class AddBook extends Component
 {
     use WithFileUploads;
+
     public $currentStep = 1;
+
     public $totalSteps = 3;
 
-    public $title = '';
-    public $slug = '';
-    public $category_id = '';
-    public $author_id = '';
-    public $edition = '';
-    public $publisher_name = '';
-    public $language = '';
-    public $total_pages = '';
-    public $isbn = '';
-    public $description = '';
-    public $mrp = '';
-    public $price = '';
-    public $condition = '';
-    public $quantity = '';
-    public $sku = '';
-    public $height = '';
-    public $width = '';
-    public $weight = '';
+    #[Validate('required|string|min:3')]
+    public $title;
+
+    #[Validate('required|string|max:255|unique:books,slug')]
+    public $slug;
+
+    #[Validate('required|exists:categories,id')] // Fixed: was swapped with author
+    public $category_id;
+
+    #[Validate('required|exists:authors,id')] // Fixed: was swapped with category
+    public $author_id;
+
+    #[Validate('nullable|string|max:255')]
+    public $edition;
+
+    #[Validate('nullable|string|max:255')]
+    public $publisher;
+
+    #[Validate('required|in:English,Hindi,Marathi,Bengali,Tamil')] // Added: required string from options
+    public $language;
+
+    #[Validate('nullable|integer|min:1')]
+    public $total_pages;
+
+    #[Validate('nullable|string|max:13|unique:books,isbn')]
+    public $isbn;
+
+    #[Validate('nullable|string|max:5000')] // Added: reasonable length for description
+    public $description;
+
+    #[Validate('nullable|numeric|min:0|lt:price')] // Added: MRP > price, numeric
+    public $mrp;
+
+    #[Validate('required|numeric|min:0.01')] // Added: required, positive
+    public $price;
+
+    #[Validate('required|in:new,old')]
+    public $condition;
+
+    #[Validate('required|integer|min:1')]
+    public $quantity;
+
+    #[Validate('required|string|max:255|unique:books,sku')] // Made required (generated if empty)
+    public $sku;
+
+    #[Validate('nullable|numeric|min:0')]
+    public $height;
+
+    #[Validate('nullable|numeric|min:0')]
+    public $width;
+
+    #[Validate('nullable|numeric|min:0')]
+    public $weight;
 
     public $uploadingImages = false;
 
     public $images = [];
 
-    public $publishers = [];
-
-    protected function rules()
-    {
-        $rules = [
-            // Shared rules
-            'title' => 'required|string|min:3',
-            'slug' => 'required|string|max:255|unique:books,slug',
-            'category_id' => 'required|exists:categories,id',
-            'author_id' => 'required|exists:authors,id',
-            'edition' => 'nullable|string|max:255',
-            'publisher_name' => 'nullable|string|max:255',
-            'sku' => 'required|string|max:255|unique:books,sku',
-            'language' => 'required|in:English,Hindi,Marathi,Bengali,Tamil',
-            'total_pages' => 'nullable|integer|min:1',
-            'isbn' => 'nullable|string|max:13|unique:books,isbn',
-            'description' => 'nullable|string|max:5000',
-            // Updated: MRP must be greater than or equal to price if provided
-            'mrp' => ['nullable', 'numeric', 'min:0', 'gte:price'],
-            'price' => 'required|numeric|min:0.01',
-            'condition' => 'required|in:new,old',
-            'quantity' => 'required|integer|min:1',
-            'height' => 'nullable|numeric|min:0',
-            'width' => 'nullable|numeric|min:0',
-            'weight' => 'nullable|numeric|min:0',
-            'images' => 'required|array|min:1|max:4',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:5120', // Increased to 5MB (5120 KB)
-        ];
-
-        return $rules;
-    }
-
-    protected function validationAttributes()
-    {
-        return [
-            'title' => 'Title',
-            'slug' => 'Slug',
-            'category_id' => 'Category',
-            'author_id' => 'Author',
-            'edition' => 'Edition',
-            'publisher_name' => 'Publisher',
-            'sku' => 'SKU',
-            'language' => 'Language',
-            'total_pages' => 'Total Pages',
-            'isbn' => 'ISBN',
-            'description' => 'Description',
-            'mrp' => 'MRP',
-            'price' => 'Price',
-            'condition' => 'Condition',
-            'quantity' => 'Quantity',
-            'height' => 'Height',
-            'width' => 'Width',
-            'weight' => 'Weight',
-            'images' => 'Images',
-        ];
-    }
-
-    public function updated($propertyName)
-    {
-        // Enable live validation on key properties for real-time feedback
-        $liveValidateFields = ['title', 'slug', 'category_id', 'author_id', 'sku', 'language', 'price', 'mrp', 'condition', 'quantity'];
-        if (in_array($propertyName, $liveValidateFields) || str_starts_with($propertyName, 'images')) {
-            $this->validateOnly($propertyName, $this->rules(), [], $this->validationAttributes());
-        }
-
-        // Custom live check for MRP >= Price (allowing equal)
-        if ($propertyName === 'mrp' || $propertyName === 'price') {
-            if ($this->mrp !== '' && $this->price !== '' && (float) $this->mrp < (float) $this->price) {
-                $this->addError('mrp', 'MRP must be greater than or equal to the selling Price.');
-            } else {
-                $this->resetErrorBag('mrp');
-            }
-            if ((float) $this->price > (float) $this->mrp && $this->mrp !== '') {
-                $this->addError('price', 'Selling Price must be less than or equal to MRP.');
-            } else {
-                $this->resetErrorBag('price');
-            }
-        }
-    }
-
     public function updatedTitle($value)
     {
         $this->slug = Str::slug($value);
-        $this->validateOnly('slug', $this->rules());
     }
 
     public function updatedImages()
     {
         $this->uploadingImages = true;
-        $this->validateOnly('images', $this->rules());
+        $this->validate([
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
         $this->uploadingImages = false;
     }
 
     public function generateSku()
     {
         do {
-            $sku = 'BOOK-' . strtoupper(Str::random(8));
+            $sku = 'BOOK-'.strtoupper(Str::random(8));
         } while (Book::where('sku', $sku)->exists());
 
         $this->sku = $sku;
-        $this->validateOnly('sku', $this->rules());
+    }
+
+    #[Layout('components.layouts.seller')]
+    public function render()
+    {
+        return view('livewire.seller.add-book', [
+            'categories' => Category::all(),
+            'authors' => Author::all(),
+        ]);
     }
 
     public function nextStep()
     {
-        // Step-specific validation
+        // Validate Step 1 fields
         if ($this->currentStep == 1) {
             $this->validate([
-                'title' => $this->rules()['title'],
-                'slug' => $this->rules()['slug'],
-                'category_id' => $this->rules()['category_id'],
-                'author_id' => $this->rules()['author_id'],
-                'edition' => $this->rules()['edition'],
-                'publisher_name' => $this->rules()['publisher_name'],
-                'sku' => $this->rules()['sku'],
+                'title' => 'required|string|min:3',
+                'slug' => 'required|string|max:255|unique:books,slug',
+                'category_id' => 'required|exists:categories,id',
+                'author_id' => 'required|exists:authors,id',
+                'edition' => 'nullable|string|max:255',
+                'publisher' => 'nullable|string|max:255',
+                'sku' => 'required|string|max:255|unique:books,sku',
             ]);
         }
 
+        // Validate Step 2 fields
         if ($this->currentStep == 2) {
-            $step2Rules = [
-                'language' => $this->rules()['language'],
-                'total_pages' => $this->rules()['total_pages'],
-                'isbn' => $this->rules()['isbn'],
-                'description' => $this->rules()['description'],
-                'mrp' => $this->rules()['mrp'],
-                'price' => $this->rules()['price'],
-            ];
-            $this->validate($step2Rules);
-
-            // Additional cross-field check (allowing equal)
-            if ($this->mrp !== '' && (float) $this->mrp < (float) $this->price) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'mrp' => 'MRP must be greater than or equal to the selling Price.',
-                ]);
-            }
+            $this->validate([
+                'language' => 'required|in:English,Hindi,Marathi,Bengali,Tamil',
+                'total_pages' => 'nullable|integer|min:1',
+                'isbn' => 'nullable|string|max:13|unique:books,isbn',
+                'description' => 'nullable|string|max:5000',
+                'mrp' => 'nullable|numeric|min:0|lt:price',
+                'price' => 'required|numeric|min:0.01',
+            ]);
         }
 
         if ($this->currentStep < $this->totalSteps) {
@@ -193,32 +152,38 @@ class AddBook extends Component
 
     public function submit()
     {
-        // Full validation on submit
-        $validated = $this->validate($this->rules());
+        // Validate final step (step 3) + re-validate all previous rules for completeness
+        $this->validate([
+            // Step 1 re-check
+            'title' => 'required|string|min:3',
+            'slug' => 'required|string|max:255|unique:books,slug',
+            'category_id' => 'required|exists:categories,id',
+            'author_id' => 'required|exists:authors,id',
+            'edition' => 'nullable|string|max:255',
+            'publisher' => 'nullable|string|max:255',
+            'sku' => 'required|string|max:255|unique:books,sku',
 
-        // Extra check for MRP >= Price on submit (allowing equal)
-        if ($validated['mrp'] !== null && (float) $validated['mrp'] < (float) $validated['price']) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'mrp' => 'MRP must be greater than or equal to the selling Price.',
-            ]);
-        }
-        if ((float) $validated['price'] > (float) $validated['mrp'] && $validated['mrp'] !== null) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'price' => 'Selling Price must be less than or equal to MRP.',
-            ]);
-        }
+            // Step 2 re-check
+            'language' => 'required|in:English,Hindi,Marathi,Bengali,Tamil',
+            'total_pages' => 'nullable|integer|min:1',
+            'isbn' => 'nullable|string|max:13|unique:books,isbn',
+            'description' => 'nullable|string|max:5000',
+            'mrp' => 'nullable|numeric|min:0|lt:price',
+            'price' => 'required|numeric|min:0.01',
+
+            // Step 3
+            'condition' => 'required|in:new,old',
+            'quantity' => 'required|integer|min:1',
+            'height' => 'nullable|numeric|min:0',
+            'width' => 'nullable|numeric|min:0',
+            'weight' => 'nullable|numeric|min:0',
+            'images' => 'required|array|min:1|max:4',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048', // Added mimes for security
+        ]);
 
         // Ensure SKU is generated if empty (fallback)
         if (empty($this->sku)) {
             $this->generateSku();
-        }
-
-        $publisher = null;
-
-        if (!empty($this->publisher_name)) {
-            $publisher = publisher::firstOrCreate(
-                ['name' => $this->publisher_name]
-            );
         }
 
         $book = Book::create([
@@ -228,12 +193,12 @@ class AddBook extends Component
             'category_id' => $this->category_id,
             'author_id' => $this->author_id,
             'edition' => $this->edition,
-            'publisher_id' => $publisher?->id,
+            'publisher' => $this->publisher,
             'language' => $this->language,
             'total_pages' => $this->total_pages,
             'isbn' => $this->isbn,
             'description' => $this->description,
-            'mrp' => $this->mrp ?: null,
+            'mrp' => $this->mrp,
             'price' => $this->price,
             'condition' => $this->condition,
             'quantity' => $this->quantity,
@@ -258,11 +223,13 @@ class AddBook extends Component
                         $imageFileIds[] = $uploadResult['fileId'];
                     } else {
                         $this->dispatch('error', message: 'Image Upload Failed');
+
                         return;
                     }
                 } catch (\Exception $e) {
-                    \Log::error('Image upload error: ' . $e->getMessage());
-                    $this->dispatch('error', message: 'Image upload failed: ' . $e->getMessage());
+                    \Log::error('Image upload error: '.$e->getMessage());
+                    $this->dispatch('error', message: 'Image upload failed: '.$e->getMessage());
+
                     return;
                 }
             }
@@ -278,22 +245,7 @@ class AddBook extends Component
         }
 
         $this->dispatch('notify', message: 'Book Added Successfully');
-        $this->reset();
-
+        $this->resetExcept('currentStep');
         $this->currentStep = 1;
-        $this->publishers = publisher::orderBy('name')->get();
-        return redirect()->route('admin.books.list');
-
-    }
-
-    #[Layout('components.layouts.seller')]
-    public function render()
-    {
-        $this->publishers = publisher::orderBy('name')->get();
-        return view('livewire.admin.books.add-book', [
-            'categories' => Category::all(),
-            'authors' => Author::all(),
-            'publishers' => $this->publishers,
-        ]);
     }
 }

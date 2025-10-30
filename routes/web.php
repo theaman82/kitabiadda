@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\Author\Index as AuthorIndex;
 use App\Livewire\Admin\Books\AddBook;
+use App\Livewire\Admin\Books\BookList;
 use App\Livewire\Admin\Categories\Create;
 use App\Livewire\Admin\Categories\Index;
 use App\Livewire\Admin\Coupon\ManageCoupon;
