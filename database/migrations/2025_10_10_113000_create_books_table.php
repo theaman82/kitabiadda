@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained()->onDelete('cascade');
             $table->foreignId('author_id')->constrained()->onDelete('cascade');
             $table->string('edition')->nullable();
-            $table->string('publisher')->nullable();
+            $table->foreignId('publisher_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('language')->nullable();
             $table->string('total_pages')->nullable();
             $table->string('isbn')->nullable();
