@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
@@ -15,15 +16,8 @@ class PermissionSeeder extends Seeder
 
         // Define permissions
         $permissions = [
-            'create users',
-            'edit users',
-            'delete users',
-            'view users',
-
-            'create posts',
-            'edit posts',
-            'delete posts',
-            'view posts',
+            'All Admin Permissions',
+            'All Seller Permissions',
         ];
 
         // Create permissions
@@ -33,16 +27,18 @@ class PermissionSeeder extends Seeder
 
         // Define roles and assign permissions
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
-        $writerRole = Role::firstOrCreate(['name' => 'writer']);
-        $viewerRole = Role::firstOrCreate(['name' => 'viewer']);
+        $sellerRole = Role::firstOrCreate(['name' => 'seller']);
 
         // Assign all permissions to admin
         $adminRole->syncPermissions(Permission::all());
 
-        // Assign limited permissions to writer
-        $writerRole->syncPermissions(['create posts', 'edit posts', 'view posts']);
+        // Assign limited permissions to seller
+        $sellerRole->syncPermissions(['All Seller Permissions']);
 
-        // Assign only view permission to viewer
-        $viewerRole->syncPermissions(['view posts']);
+         // ✅ Assign admin role to user ID 1
+        $user = User::find(2);
+        if ($user) {
+            $user->assignRole($adminRole);
+        }
     }
 }

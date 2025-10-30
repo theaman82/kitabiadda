@@ -16,9 +16,9 @@ class UserSeeder extends Seeder
     {
         $users = [
             [
-                'name' => 'John Doe',
-                'email' => 'john.doe@example.com',
-                'password' => Hash::make('password123'),
+                'name' => 'kitabiadda user',
+                'email' => 'kitabiadda@comestro.com',
+                'password' => Hash::make('11111111'),
                 'email_verified_at' => now(),
             ],
             [
