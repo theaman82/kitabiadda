@@ -32,12 +32,17 @@ class ManageCoupon extends Component
             $this->skipRender();
             $this->dispatch('notify', message: 'Status updated successfully.');
     }
-
+    public function deleteCoupon($id)
+    {
+        $coupon = Coupon::findOrFail($id);
+        $coupon->delete();
+        $this->dispatch('notify-error', message: 'Coupon deleted successfully.');
+    }
     public function render()
     {
         $query = Coupon::query()
             ->when($this->search, function ($query) {
-                $query->where('coupon_code', 'like', '%'.$this->search.'%');
+                $query->whereRaw('LOWER(coupon_code) LIKE ?', ['%' . strtolower($this->search) . '%']);
             })
             ->when($this->statusFilter !== '', function ($query) {
                 $query->where('status', $this->statusFilter);

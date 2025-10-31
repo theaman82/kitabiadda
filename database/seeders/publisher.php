@@ -14,24 +14,19 @@ class publisher extends Seeder
     public function run(): void
     {
         $publishers = [
-            'Lucent’s Publications',
-            'Kiran Publication',
-            'Arihant Publications',
-            'S. Chand Publishing',
-            'McGraw Hill Education',
-            'Pearson Education',
-            'Oxford University Press',
-            'Ramesh Publishing House',
-            'Tata McGraw Hill',
-            'Upkar Prakashan',
+            ['name' => 'rakhesh prakashan'],
+            ['name' => 'penguin random house'],
+            ['name' => 'harpercollins'],
+            ['name' => 'children'],
+            ['name' => 'science'],
+            ['name' => 'romance'],
+            ['name' => 'mystery'],
         ];
 
-        foreach ($publishers as $name) {
-            Publisher::firstOrCreate([
-                'name' => $name,
+        foreach ($publishers as $data) {
+            \App\Models\publisher::create([
+                'name' => $data['name'],
             ]);
         }
-
-        $this->command->info('✅ Publishers table seeded successfully!');
     }
 }

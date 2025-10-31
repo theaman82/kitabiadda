@@ -206,7 +206,7 @@
                         <td class="px-4 py-3">
                             <div class="text-sm text-gray-800 font-medium">{{ $book->author->name ?? 'N/A' }}</div>
                             <div class="text-sm text-gray-600">{{ $book->category->name ?? 'N/A' }}</div>
-                            <div class="text-xs text-gray-500 mt-1">{{ $book->publisher ?? 'N/A' }}</div>
+                            <div class="text-xs text-gray-500 mt-1">{{ $book->publisher->name ?? 'N/A' }}</div>
                         </td>
                         <td class="px-4 py-3">
                             <div class="text-sm text-gray-800 font-medium">{{ $book->user->name ?? 'N/A' }}</div>
@@ -234,11 +234,11 @@
                         <td class="px-4 py-3">
                             <div class="flex flex-col gap-2">
                                 <div class="flex gap-1">
-                                    <a wire:navigate href="{{ route('view-seller-book', $book->slug) }}" 
+                                    <a wire:navigate href="{{ route('view-book', $book->slug) }}" 
                                        class="flex-1 px-2 py-1 text-xs text-blue-600 bg-blue-50 rounded border border-blue-200 hover:bg-blue-100 transition-colors text-center">
                                         View
                                     </a>
-                                    <a wire:navigate href="{{ route('edit-seller-book', $book->slug) }}" 
+                                    <a wire:navigate href="{{ route('edit-book', $book->slug) }}" 
                                        class="flex-1 px-2 py-1 text-xs text-green-600 bg-green-50 rounded border border-green-200 hover:bg-green-100 transition-colors text-center">
                                         Edit
                                     </a>

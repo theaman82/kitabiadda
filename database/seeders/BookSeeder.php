@@ -35,7 +35,7 @@ class BookSeeder extends Seeder
                 'quantity' => '50',
                 'height' => '9.5',
                 'width' => '7.5',
-                'weight' => '1.2'
+                'weight' => '1.2',
             ],
             [
                 'sold_by' => '1',
@@ -45,7 +45,7 @@ class BookSeeder extends Seeder
                 'category_id' => 2, // Assuming Mathematics category
                 'author_id' => 2,
                 'edition' => '3rd Edition',
-                'publisher_id' => 6,
+                'publisher_id' => 5,
                 'language' => 'English',
                 'total_pages' => '600',
                 'isbn' => '978-1234567891',
@@ -67,7 +67,7 @@ class BookSeeder extends Seeder
                 'category_id' => 2, // Assuming Language category
                 'author_id' => 3,
                 'edition' => '2nd Edition',
-                'publisher_id' => 7,
+                'publisher_id' => 1,
                 'language' => 'English',
                 'total_pages' => '300',
                 'isbn' => '978-1234567892',
@@ -89,7 +89,7 @@ class BookSeeder extends Seeder
                 'category_id' => 1, // Science category
                 'author_id' => 2,
                 'edition' => '4th Edition',
-                'publisher_id' => 8,
+                'publisher_id' => 2,
                 'language' => 'English',
                 'total_pages' => '550',
                 'isbn' => '978-1234567893',

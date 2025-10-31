@@ -26,7 +26,7 @@
                 <div class="md:col-span-1">
                     <div class="bg-[#E7F2EF] rounded-lg p-4 text-center border border-[#A1C2BD]">
                         <div class="w-48 h-64 mx-auto bg-[#A1C2BD] rounded flex items-center justify-center mb-4">
-                            <img src="{{ asset($book->primaryImage->image_path) }}" class=" w-[200px]" alt="">
+                            {{-- <img src="{{ asset($book->primaryImage->image_path) }}" class=" w-[200px]" alt=""> --}}
                         </div>
                         <h2 class="text-xl font-bold text-[#19183B] mb-2">{{ $book->title }}</h2>
                         <p class="text-[#708993] text-sm mb-4">by {{ $book->author->name }}</p>
@@ -183,13 +183,13 @@
                     <div class="mt-6 pt-6 border-t border-[#A1C2BD]">
                         <h3 class="text-lg font-bold text-[#19183B] mb-4">Book Images</h3>
                         <div class="flex gap-4 overflow-x-auto pb-4">
-                            @foreach ($book->images as $image)
+                            {{-- @foreach ($book->images as $image)
                                 <div
                                     class="w-24 h-32 bg-[#E7F2EF] rounded border border-[#A1C2BD] flex items-center justify-center flex-shrink-0">
                                     <img src="{{ asset($image->image_path) }}" alt="{{ $book->title }}"
                                         class="w-full h-full object-cover rounded">
                                 </div>
-                            @endforeach
+                            @endforeach --}}
                         </div>
                     </div>
 

@@ -5,10 +5,11 @@
             <h1 class="text-2xl text-gray-800">Edit Book</h1>
             <p class="text-gray-600">Update book information and details</p>
         </div>
-        <a href=""
-            class="px-4 py-2 text-sm text-gray-600 bg-white border border-gray-300 rounded hover:bg-gray-50 transition-colors">
-            ← Back to Book Details
-        </a>
+       <a href="javascript:history.back()"
+   class="px-4 py-2 text-sm text-gray-600 bg-white border border-gray-300 rounded hover:bg-gray-50 transition-colors">
+   ← Back to Books
+</a>
+
     </div>
 
     <!-- Flash Messages -->
