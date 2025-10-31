@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin | @yield('title' ?? 'panel')</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite('resources/css/app.css')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
     <style>
@@ -69,20 +69,18 @@
 
         <!-- Overlay for mobile -->
         <div id="overlay" class="overlay lg:hidden"></div>
-
-        <!-- Sidebar -->
         <div id="sidebar"
-            class="sidebar-transition fixed lg:static inset-y-0 left-0 z-40 w-64 bg-[#D0B8A8] shadow-xl sidebar-mobile lg:translate-x-0">
+            class="sidebar-transition fixed lg:static inset-y-0 left-0 z-40 w-64 bg-secondary shadow-xl sidebar-mobile lg:translate-x-0">
             <!-- Logo Header -->
-            <div class="p-4 flex items-center justify-between border-b border-[#F8EDE3] bg-[#F8EDE3]">
+            <div class="p-4 flex items-center justify-between border-b border-primary bg-accent">
                 <div class="flex items-center space-x-3">
-                    <div class="w-8 h-8 bg-[#7D6E83] rounded-lg flex items-center justify-center">
-                        <span class="text-white font-bold text-sm">K</span>
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <span class="text-light font-bold text-sm">K</span>
                     </div>
-                    <h1 class="text-lg font-bold text-gray-800 truncate">{{ env('APP_NAME') }} | Admin </h1>
+                    <h1 class="text-lg font-bold text-light truncate">{{ env('APP_NAME') }}</h1>
                 </div>
                 <!-- Close button for mobile -->
-                <button id="closeSidebar" class="lg:hidden text-gray-600 hover:text-gray-800">
+                <button id="closeSidebar" class="lg:hidden text-light hover:text-gray">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                         </path>
@@ -91,10 +89,10 @@
             </div>
 
             <!-- Navigation -->
-            <nav class="flex-1 flex flex-col px-3 py-4 space-y-1 h-[calc(100vh-120px)] overflow-y-auto bg-[#F8EDE3]">
+            <nav class="flex-1 flex flex-col px-3 py-4 space-y-1 h-[calc(100vh-120px)] overflow-y-auto bg-secondary">
                 <!-- Dashboard -->
                 <a href="{{ route('dashboard') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -107,7 +105,7 @@
 
                 <!-- Category -->
                 <a href="{{ route('categories.index') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -122,7 +120,7 @@
 
                 <!-- Author -->
                 <a href="{{ route('authors.index') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -135,7 +133,7 @@
 
                 <!-- Manage Coupon -->
                 <a href="{{ route('manage-coupons') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -148,7 +146,7 @@
 
                 <!-- Manage Seller Book -->
                 <a href="{{ route('manage-seller-books') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -161,7 +159,7 @@
 
                 <!-- Manage All Books -->
                 <a href="{{ route('manage-all-books') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -174,7 +172,7 @@
 
                 <!-- Manage Users -->
                 <a href="{{ route('manage-users') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -187,7 +185,7 @@
 
                 <!-- Manage Orders -->
                 <a href="{{ route('manage-orders') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -200,7 +198,7 @@
 
                 <!-- Manage Payment -->
                 <a href="{{ route('manage-payment') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -210,9 +208,10 @@
                     </div>
                     <span class="font-medium text-sm">Payments</span>
                 </a>
+
                 <!-- Manage Roles -->
                 <a href="{{ route('manage-roles') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group">
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
                     <div class="w-8 h-8 flex items-center justify-center">
                         <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -222,61 +221,94 @@
                     </div>
                     <span class="font-medium text-sm">Manage Roles</span>
                 </a>
-
-                <!-- Login As Seller -->
-                <a href="{{ route('seller.dashboard') }}" wire:navigate
-                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-[#7D6E83] hover:bg-[#DFD3C3] hover:text-[#4A4458] transition-all group mt-4 border-t border-[#DFD3C3] pt-4">
-                    <div class="w-8 h-8 flex items-center justify-center">
-                        <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
-                            stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-                        </svg>
-                    </div>
-                    <span class="font-medium text-sm">Seller Login</span>
-                </a>
             </nav>
 
             <!-- Footer -->
-            <div class="p-4 text-center border-t border-[#DFD3C3] text-xs text-[#7D6E83] bg-[#F8EDE3]">
-                &copy; {{ date('Y') }} Kitabiadda
+            <div class="text-center border-t border-gray text-xs text-light bg-primary">
+               <!-- Login As Seller -->
+                <a href="{{ route('seller.dashboard') }}" wire:navigate
+                    class="flex items-center p-4 text-light hover:bg-accent hover:text-primary transition-all group border-t border-gray ">
+                    <span class="font-medium text-sm">Login As Seller</span>
+                </a>
             </div>
         </div>
 
         <!-- Main Content -->
         <div class="flex-1 flex flex-col min-w-0 lg:ml-0">
             <!-- Top Header -->
-            <header class="bg-white shadow-sm border-b border-gray-200">
-                <div class="flex items-center justify-between p-4">
+            <header class="bg-primary ">
+                <div class="flex items-center justify-between px-6 py-3">
+                    <!-- Left Side - Logo/Brand -->
                     <div class="flex items-center space-x-4">
-                        {{-- <h2 class="text-xl font-semibold text-gray-800">Admin Dashboard</h2> --}}
+                        <h2 class="text-xl font-medium text-white">Admin Dashboard</h2>
                     </div>
 
-                    <!-- User Profile & Notifications -->
-                    <div class="flex items-center space-x-4">
-                        <!-- Notifications -->
-                        <button class="p-2 text-gray-600 hover:text-[#7D6E83] transition-colors relative">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                            </svg>
-                            <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
-                        </button>
+                    <div class="flex items-center space-x-6">
+                        <!-- User Profile Dropdown -->
+                        <div class="relative" x-data="{ open: false }">
+                            <button @click="open = !open"
+                                class="flex items-center space-x-3 bg-white/10 hover:bg-white/20 px-4 py-1 rounded-lg transition-all duration-200 border border-white/20">
+                                <!-- User Avatar -->
+                                <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                                    <span class="text-white font-semibold text-sm">
+                                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                    </span>
+                                </div>
 
-                        <!-- User Menu -->
-                        <div class="flex items-center space-x-3">
-                            @auth
-                                <h2>{{ auth()->user()->name }}</h2>
+                                <!-- User Name -->
+                                <div class="text-left">
+                                    <p class="text-white font-medium text-sm">{{ auth()->user()->name }}</p>
+                                    <p class="text-primary-100 text-xs">Administrator</p>
+                                </div>
+
+                                <!-- Chevron Icon -->
+                                <svg class="w-4 h-4 text-white transition-transform duration-200"
+                                    :class="{ 'rotate-180': open }" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <!-- Dropdown Menu -->
+                            <div x-show="open" @click.away="open = false"
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 transform scale-95"
+                                x-transition:enter-end="opacity-100 transform scale-100"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 transform scale-100"
+                                x-transition:leave-end="opacity-0 transform scale-95"
+                                class="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-gray-200 z-50"
+                                style="display: none;">
+                                <!-- User Info -->
+                                <div class="p-4 border-b border-gray-100">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-accent rounded-full flex items-center justify-center">
+                                            <span class="text-white font-semibold">
+                                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">{{ auth()->user()->name }}</p>
+                                            <p class="text-sm text-gray-500">{{ auth()->user()->email }}</p>
+                                        </div>
+                                    </div>
+                                </div>
                                 <!-- Logout -->
-                                <form method="POST" action="{{ route('logout') }}" class="mt-auto">
-                                    @csrf
-                                    <button type="submit"
-                                        class="w-full flex items-center space-x-3 text-red-500 hover:bg-red-100 hover:text-red-700 rounded-lg p-3 transition-colors duration-200">
-                                        <i class="fas fa-right-from-bracket text-lg"></i>
-                                        <span class="font-medium">Logout</span>
-                                    </button>
-                                </form>
-                            @endauth
+                                <div class="p-2 border-t border-gray-100">
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit"
+                                            class="flex items-center space-x-3 w-full px-3 py-2 text-danger hover:bg-danger-50 hover:text-danger-700 rounded-lg transition-colors duration-200">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                            </svg>
+                                            <span class="font-medium">Logout</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -368,7 +400,7 @@
             }
         });
     </script>
-<livewire:admin.categories.delete-modal/>
+    <livewire:admin.categories.delete-modal />
 </body>
 
 </html>
