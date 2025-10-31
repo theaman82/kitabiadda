@@ -129,13 +129,13 @@
 
                 <!-- Action Buttons -->
                 <div class="flex flex-col sm:flex-row gap-4 justify-end pt-6 border-t border-gray-200">
-                    <a href="{{ route('authors.index') }}" 
+                    <a wire:navigate href="{{ route('authors.index') }}" 
                        class="inline-flex items-center justify-center gap-3 px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-all duration-200 shadow-sm">
                         <i class="fa-solid fa-arrow-left"></i>
                         Back to Authors
                     </a>
                     
-                    <a href="{{ route('authors.edit', $author->id) }}"
+                    <a wire:navigate href="{{ route('authors.edit', $author->id) }}"
                        class="inline-flex items-center justify-center gap-3 px-6 py-3 bg-gradient-to-r from-yellow-500 to-yellow-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-200 shadow-md">
                         <i class="fa-solid fa-pen-to-square"></i>
                         Edit Author

@@ -9,6 +9,7 @@ use Spatie\Permission\Models\Permission;
 
 class ManageRoles extends Component
 {
+    
     public $roles;
     public $permissions;
     public $name;
@@ -17,6 +18,8 @@ class ManageRoles extends Component
     public $isEditing = false;
     public $showDeleteModal = false;
     public $roleToDelete = null;
+
+   
 
     protected $rules = [
         'name' => 'required|min:3|unique:roles,name',

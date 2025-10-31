@@ -160,24 +160,24 @@
                                 </td>
 
                                 <!-- Status Column -->
-                           <td class="px-4 py-4">
-    <div class="flex items-center gap-3">
-        <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" 
-                   wire:click="toggleStatus({{ $author->id }})"
-                   class="sr-only peer" 
-                   {{ $author->status === 'active' ? 'checked' : '' }}
-                   wire:loading.attr="disabled">
-            <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:outline-none peer-checked:bg-green-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all transition-colors duration-300 peer-checked:after:translate-x-full"></div>
-        </label>
-        <span class="text-sm text-gray-600">
-            {{ ucfirst($author->status) }}
-        </span>
-        <span wire:loading wire:target="toggleStatus({{ $author->id }})" class="text-gray-500">
-            ...
-        </span>
-    </div>
-</td>
+                                <td class="px-4 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" 
+                                                    wire:click="toggleStatus({{ $author->id }})"
+                                                    class="sr-only peer" 
+                                                    {{ $author->status === 'active' ? 'checked' : '' }}
+                                                    wire:loading.attr="disabled">
+                                                <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:outline-none peer-checked:bg-green-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all transition-colors duration-300 peer-checked:after:translate-x-full"></div>
+                                            </label>
+                                            <span class="text-sm text-gray-600">
+                                                {{ ucfirst($author->status) }}
+                                            </span>
+                                            <span wire:loading wire:target="toggleStatus({{ $author->id }})" class="text-gray-500">
+                                                ...
+                                            </span>
+                                        </div>
+                                </td>
 
                                 <!-- Actions Column -->
                                 <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">

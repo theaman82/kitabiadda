@@ -35,7 +35,7 @@ class ManageOrder extends Component
 
     public function render()
     {
-        $query = Order::with(['user', 'address'])
+        $query = Order::with(['user', 'address', 'orderItems.book'])
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('order_number', 'like', '%' . $this->search . '%')

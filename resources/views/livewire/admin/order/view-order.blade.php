@@ -61,19 +61,19 @@
                                     <p class="text-sm text-gray-600 mt-1">Quantity: {{ $item->quantity }}</p>
                                     <div class="flex items-center gap-2 mt-2">
                                         <span class="text-lg text-gray-800">
-                                            ₹{{ number_format($item->subtotal, 2) }}
+                                            ₹{{ number_format($item->book_price * $item->quantity, 2) }}
                                         </span>
-                                        @if($item->book_discount > 0)
+                                        {{-- @if($item->book_discount > 0)
                                             <span class="text-sm text-green-600 line-through">
                                                 ₹{{ number_format($item->book_price * $item->quantity, 2) }}
                                             </span>
-                                        @endif
+                                        @endif --}}
                                     </div>
                                 </div>
                                 
                                 <!-- Subtotal -->
                                 <div class="text-right">
-                                    <p class="text-gray-800">₹{{ number_format($item->subtotal, 2) }}</p>
+                                    <p class="text-gray-800">₹{{ number_format($item->book_price * $item->quantity, 2) }}</p>
                                     <p class="text-sm text-gray-500">each ₹{{ number_format($item->book_price, 2) }}</p>
                                 </div>
                             </div>
@@ -109,7 +109,7 @@
                             </p>
                             <p class="text-gray-700">{{ $shippingAddress['country'] ?? '' }}</p>
                             <p class="text-gray-700 mt-2">
-                                Phone: {{ $shippingAddress['phone'] ?? '' }}
+                                Phone: {{ $shippingAddress['contact'] ?? '' }}
                             </p>
                         </div>
                         @else
@@ -132,7 +132,7 @@
                         <div class="space-y-3">
                             <div class="flex justify-between">
                                 <span class="text-gray-600">Subtotal</span>
-                                <span class="text-gray-800">₹{{ number_format($order->total_amount + $order->total_discount - $order->shipping_charge, 2) }}</span>
+                                <span class="text-gray-800">₹{{ number_format($subtotal) }}</span>
                             </div>
                             
                             @if($order->total_discount > 0)
@@ -157,7 +157,7 @@
                             <div class="border-t border-gray-300 pt-3 mt-3">
                                 <div class="flex justify-between text-lg">
                                     <span class="text-gray-800">Total Amount</span>
-                                    <span class="text-blue-600">₹{{ number_format($order->total_amount, 2) }}</span>
+                                    <span class="text-blue-600">₹{{ number_format($total, 2) }}</span>
                                 </div>
                             </div>
                         </div>
@@ -235,14 +235,42 @@
                     </div>
                     
                     <div class="p-4">
-                        <div class="space-y-2">
-                            <button class="w-full px-3 py-2 border border-blue-600 text-blue-600 rounded hover:bg-blue-50 transition-colors">
+                       <div class="flex flex-col sm:flex-row gap-3">
+                            <!-- Print Invoice Button -->
+                            <a 
+                                wire:navigate 
+                                href="{{ route('order-invoice', $order->id) }}" 
+                                class="group flex items-center justify-center gap-2 w-full px-4 py-2.5 
+                                    text-sm font-medium text-blue-600 bg-white border border-blue-600 
+                                    rounded-lg hover:bg-blue-50 hover:border-blue-700 
+                                    focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 
+                                    transition-all duration-200"
+                                aria-label="Print invoice for order"
+                            >
+                                <svg class="w-4 h-4 text-blue-600 group-hover:text-blue-700 transition-colors" 
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                                </svg>
                                 Print Invoice
-                            </button>
-                            
-                            <button class="w-full px-3 py-2 border border-green-600 text-green-600 rounded hover:bg-green-50 transition-colors">
+                            </a>
+
+                            <!-- Send Email Button -->
+                            <a 
+                                href="#" 
+                                class="group flex items-center justify-center gap-2 w-full px-4 py-2.5 
+                                    text-sm font-medium text-green-600 bg-white border border-green-600 
+                                    rounded-lg hover:bg-green-50 hover:border-green-700 
+                                    focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 
+                                    transition-all duration-200"
+                                aria-label="Send invoice via email">
+                                <svg class="w-4 h-4 text-green-600 group-hover:text-green-700 transition-colors" 
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
                                 Send Email
-                            </button>
+                            </a>
                         </div>
                     </div>
                 </div>

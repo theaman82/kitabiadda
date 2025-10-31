@@ -13,7 +13,7 @@
                     </p>
                 </div>
 
-                <a href="{{ route('authors.index') }}"
+                <a wire:navigate href="{{ route('authors.index') }}"
                     class="inline-flex items-center gap-3 px-5 py-2.5 bg-white text-gray-700 rounded-lg font-semibold border border-gray-300 hover:bg-gray-50 transition-all duration-200">
                     <i class="fa-solid fa-arrow-left text-sm"></i>
                     Back to Authors
