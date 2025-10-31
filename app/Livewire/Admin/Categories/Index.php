@@ -7,13 +7,24 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+#[Layout('components.layouts.admin')]
 class Index extends Component
 {
     use WithPagination;
-    #[Layout('components.layouts.admin')]
-
     public $search = '';
-
+    protected $listeners = [
+        'itemDeleted' => 'refreshData',
+        'categorySaved' => 'refreshData'
+    ];
+    public function confirmDelete($catId)
+    {
+        $Category = Category::find($catId);
+        $this->dispatch('confirm', Category::class, $catId, $Category->name);
+    }
+    public function refreshData()
+    {
+        $this->resetPage();
+    }
     public function toggleStatus($id)
     {
         $category = Category::findOrFail($id);
@@ -23,16 +34,6 @@ class Index extends Component
             'message' => 'Status updated successfully.'
         ]);
     }
-
-    public function delete($id)
-    {
-        $category = Category::findOrFail($id);
-        $category->delete();
-        $this->dispatch('notify-error', message: 'Category deleted successfully.');
-
-       
-    }
-
     public function render()
     {
         $categories = Category::query()

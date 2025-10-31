@@ -75,7 +75,8 @@
                     <tr>
                         <th class="px-4 py-3 text-left text-sm text-gray-600 border-b border-gray-300">Code</th>
                         <th class="px-4 py-3 text-left text-sm text-gray-600 border-b border-gray-300">Discount</th>
-                        <th class="px-4 py-3 text-left text-sm text-gray-600 border-b border-gray-300">Min. Purchase</th>
+                        <th class="px-4 py-3 text-left text-sm text-gray-600 border-b border-gray-300">Min. Purchase
+                        </th>
                         <th class="px-4 py-3 text-left text-sm text-gray-600 border-b border-gray-300">Validity</th>
                         <th class="px-4 py-3 text-left text-sm text-gray-600 border-b border-gray-300">Status</th>
                         <th class="px-4 py-3 text-left text-sm text-gray-600 border-b border-gray-300">Actions</th>
@@ -114,12 +115,12 @@
                             <td class="px-4 py-4">
                                 <div class="flex items-center gap-3">
                                     <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" 
-                                               wire:click="toggleStatus({{ $coupon->id }})"
-                                               class="sr-only peer" 
-                                               {{ $coupon->status ? 'checked' : '' }}
-                                               wire:loading.attr="disabled">
-                                        <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:outline-none peer-checked:bg-green-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all transition-colors duration-300 peer-checked:after:translate-x-full"></div>
+                                        <input type="checkbox" wire:click="toggleStatus({{ $coupon->id }})"
+                                            class="sr-only peer" {{ $coupon->status ? 'checked' : '' }}
+                                            wire:loading.attr="disabled">
+                                        <div
+                                            class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:outline-none peer-checked:bg-green-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all transition-colors duration-300 peer-checked:after:translate-x-full">
+                                        </div>
                                     </label>
                                     <span class="text-sm text-gray-600">
                                         {{ $coupon->status ? 'Active' : 'Inactive' }}
@@ -132,9 +133,13 @@
                             <td class="px-4 py-4">
                                 <div class="flex gap-2">
                                     <!-- Edit Button -->
-                                    <button wire:click="$dispatch('toggleModal', { id: {{ $coupon->id }} })" 
-                                            class="px-2 py-1 text-xs text-blue-600 bg-blue-50 rounded border border-blue-200 hover:bg-blue-100 transition-colors">
+                                    <button wire:click="$dispatch('toggleModal', { id: {{ $coupon->id }} })"
+                                        class="px-2 py-1 text-xs text-blue-600 bg-blue-50 rounded border border-blue-200 hover:bg-blue-100 transition-colors">
                                         Edit
+                                    </button>
+                                    <button wire:click="confirmDelete({{ $coupon->id }})"
+                                        class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 text-sm">
+                                        Delete Category
                                     </button>
                                 </div>
                             </td>
