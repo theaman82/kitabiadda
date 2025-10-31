@@ -20,29 +20,39 @@ class ManageCoupon extends Component
 
     public $perPage = 10;
 
+    protected $listeners = [
+        'itemDeleted' => 'refreshPage',
+        'couponSaved' => 'refreshPage',
+    ];
     public function toggleStatus($id)
     {
-         $coupon = Coupon::findOrFail($id);
-
-            $newStatus = ! $coupon->status;
-            $coupon->update(['status' => $newStatus]);
-
-
-            // Force Livewire to re-render the component
-            $this->skipRender();
-            $this->dispatch('notify', message: 'Status updated successfully.');
-    }
-    public function deleteCoupon($id)
-    {
         $coupon = Coupon::findOrFail($id);
-        $coupon->delete();
-        $this->dispatch('notify-error', message: 'Coupon deleted successfully.');
+
+        $newStatus = !$coupon->status;
+        $coupon->update(['status' => $newStatus]);
+
+
+        // Force Livewire to re-render the component
+        $this->skipRender();
+        $this->dispatch('notify', message: 'Status updated successfully.');
     }
+
+    public function confirmDelete($couponId)
+    {
+        $Coupon = Coupon::find($couponId);
+        $this->dispatch('confirm', Coupon::class, $couponId, $Coupon->name);
+    }
+
+    public function refreshPage()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $query = Coupon::query()
             ->when($this->search, function ($query) {
-                $query->whereRaw('LOWER(coupon_code) LIKE ?', ['%' . strtolower($this->search) . '%']);
+                $query->where('coupon_code', 'like', '%' . $this->search . '%');
             })
             ->when($this->statusFilter !== '', function ($query) {
                 $query->where('status', $this->statusFilter);

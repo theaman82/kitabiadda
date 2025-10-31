@@ -368,6 +368,7 @@
             }
         });
     </script>
+<livewire:admin.categories.delete-modal/>
 </body>
 
 </html>

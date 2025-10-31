@@ -84,12 +84,11 @@
 
                                 <!-- Delete Button -->
                                 <button 
-                                    wire:click="delete({{ $cat->id }})"
-                                    wire:confirm="Are you sure you want to delete this category?"
-                                    class="text-red-600 hover:text-red-800 transition-colors duration-200 text-sm"
-                                    title="Delete Category">
-                                    Delete
-                                </button>
+                wire:click="confirmDelete({{ $cat->id }})"
+                class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 text-sm"
+            >
+                Delete Category
+            </button>
                             </div>
                         </td>
                     </tr>
