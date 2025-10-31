@@ -124,104 +124,43 @@
                     </div>
 
                     <!-- Most Selling Books -->
-                        <div class="bg-white p-6 rounded-lg border border-slate-200">
-                            <div class="flex justify-between items-center mb-6">
-                                <h2 class="text-xl text-slate-800">Most Selling Books</h2>
-                                <a href="#" class="text-white bg-indigo-600 px-4 py-2 rounded-lg transition hover:bg-indigo-700">
-                                    View All
-                                </a>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
-                                <!-- Book Card 1 -->
-                                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden hover:shadow-md transition-all">
-                                    <div class="relative">
-                                        <img src="https://via.placeholder.com/300x200?text=Book+1"
-                                            alt="Book Title"
-                                            class="w-full h-40 object-cover">
-                                        <span class="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded">
-                                            120 Sold
-                                        </span>
-                                    </div>
-                                    <div class="p-4">
-                                        <h3 class="text-slate-800 font-semibold truncate">The Silent Library</h3>
-                                        <p class="text-sm text-slate-500 mb-2">by John Carter</p>
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-indigo-600 font-bold">₹499</span>
-                                            <button class="text-white bg-teal-600 text-sm px-3 py-1 rounded-lg hover:bg-teal-700">
-                                                Edit
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Book Card 2 -->
-                                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden hover:shadow-md transition-all">
-                                    <div class="relative">
-                                        <img src="https://via.placeholder.com/300x200?text=Book+2"
-                                            alt="Book Title"
-                                            class="w-full h-40 object-cover">
-                                        <span class="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded">
-                                            98 Sold
-                                        </span>
-                                    </div>
-                                    <div class="p-4">
-                                        <h3 class="text-slate-800 font-semibold truncate">The Moonlight Tales</h3>
-                                        <p class="text-sm text-slate-500 mb-2">by Emma Davis</p>
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-indigo-600 font-bold">₹399</span>
-                                            <button class="text-white bg-teal-600 text-sm px-3 py-1 rounded-lg hover:bg-teal-700">
-                                                Edit
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Book Card 3 -->
-                                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden hover:shadow-md transition-all">
-                                    <div class="relative">
-                                        <img src="https://via.placeholder.com/300x200?text=Book+3"
-                                            alt="Book Title"
-                                            class="w-full h-40 object-cover">
-                                        <span class="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded">
-                                            85 Sold
-                                        </span>
-                                    </div>
-                                    <div class="p-4">
-                                        <h3 class="text-slate-800 font-semibold truncate">Winds of Change</h3>
-                                        <p class="text-sm text-slate-500 mb-2">by Alex Morgan</p>
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-indigo-600 font-bold">₹450</span>
-                                            <button class="text-white bg-teal-600 text-sm px-3 py-1 rounded-lg hover:bg-teal-700">
-                                                Edit
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Book Card 4 -->
-                                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden hover:shadow-md transition-all">
-                                    <div class="relative">
-                                        <img src="https://via.placeholder.com/300x200?text=Book+4"
-                                            alt="Book Title"
-                                            class="w-full h-40 object-cover">
-                                        <span class="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded">
-                                            72 Sold
-                                        </span>
-                                    </div>
-                                    <div class="p-4">
-                                        <h3 class="text-slate-800 font-semibold truncate">Dreams of Tomorrow</h3>
-                                        <p class="text-sm text-slate-500 mb-2">by Sarah Blake</p>
-                                        <div class="flex justify-between items-center">
-                                            <span class="text-indigo-600 font-bold">₹520</span>
-                                            <button class="text-white bg-teal-600 text-sm px-3 py-1 rounded-lg hover:bg-teal-700">
-                                                Edit
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    <div class="bg-white p-6 rounded-lg border border-slate-200">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl text-slate-800">Most Selling Books</h2>
+                            <a href="" class="text-white bg-indigo-600 px-4 py-2 rounded-lg transition hover:bg-indigo-700">
+                                View All
+                            </a>
                         </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
+                            @forelse ($topSellingBooks as $book)
+                                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden hover:shadow-md transition-all">
+                                    <div class="relative">
+                                        <img src="{{ asset('storage/' . $book->image) }}"
+                                            alt="{{ $book->title }}"
+                                            class="w-full h-40 object-cover">
+                                        <span class="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded">
+                                            {{ $book->total_sold }} Sold
+                                        </span>
+                                    </div>
+                                    <div class="p-4">
+                                        <h3 class="text-slate-800 font-semibold truncate">{{ $book->title }}</h3>
+                                        <p class="text-sm text-slate-500 mb-2 truncate">by {{ $book->author_name ?? 'Unknown' }}</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-indigo-600 font-bold">₹{{ number_format($book->price, 2) }}</span>
+                                            <a wire:navigate href="{{ route('edit-seller-book', $book->slug) }}" 
+                                            class="text-white bg-teal-600 text-sm px-3 py-1 rounded-lg hover:bg-teal-700">
+                                                Edit
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="text-gray-500 col-span-full text-center">No books sold yet.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
                 </div>
                 <!-- Right Sidebar -->
                 <div class="space-y-6">
