@@ -41,6 +41,7 @@ class Create extends Component
             $this->resetForm();
         }
     }
+    
 
     protected function loadCategory($id)
     {

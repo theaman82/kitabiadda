@@ -11,15 +11,13 @@ class BookList extends Component
 {
     use WithPagination;
 
-
     #[Layout('components.layouts.seller')]
-
-
     public function render()
     {
-       $books = Book::with(['primaryImage', 'publisher', 'category']) // Eager load here
-    ->orderBy('id', 'desc')
-    ->paginate(10);
+        $books = Book::with(['primaryImage', 'publisher', 'category']) // Eager load here
+            ->orderBy('id', 'desc')
+            ->paginate(10);
+
         return view('livewire.admin.books.book-list', [
             'books' => $books,
             // dd($books)

@@ -52,10 +52,17 @@ class Book extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
-
+    public function publisher()
+    {
+        return $this->belongsTo(Publisher::class);
+    }  
     protected $casts = [
         'price' => 'decimal:2',
         'mrp' => 'decimal:2',
         'quantity' => 'integer',
     ];
+    public function primaryImage(): BelongsTo
+    {
+        return $this->belongsTo(Book_images::class, 'primary_image_id');
+    }
 }
