@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Book extends Model
 {
-  protected $fillable = [
+    protected $fillable = [
         'sold_by',
         'title',
         'slug',
@@ -44,9 +44,13 @@ class Book extends Model
 
     // Relationship with author
     public function author(): BelongsTo
-    
+
     {
         return $this->belongsTo(Author::class);
+    }
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
     }
 
     protected $casts = [

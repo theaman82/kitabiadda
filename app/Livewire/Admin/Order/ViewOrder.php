@@ -10,17 +10,19 @@ use Livewire\Component;
 class ViewOrder extends Component
 {
     public $order;
-    
+    public $subtotal;
+    public $total;
+
     public function mount($id)
     {
         $this->order = Order::with(['user', 'orderItems.book', 'coupon'])
-                          ->findOrFail($id);
+            ->findOrFail($id);
     }
 
     public function updateStatus($status)
     {
         $validStatuses = ['pending', 'processing', 'completed', 'canceled'];
-        
+
         if (in_array($status, $validStatuses)) {
             $this->order->update(['status' => $status]);
             $this->dispatch('notify', message: 'Order status updated successfully!');
@@ -29,8 +31,21 @@ class ViewOrder extends Component
 
     public function render()
     {
+       
+        $this->subtotal = $this->order->orderItems->sum(
+            fn($item) =>
+            $item->book_price * $item->quantity
+        );
+
+        $this->total = $this->subtotal
+            - ($this->order->total_discount ?? 0)
+            - ($this->order->coupon_discount ?? 0)
+            + ($this->order->shipping_charge ?? 0);
+
         return view('livewire.admin.order.view-order', [
-            'order' => $this->order
+            'order'    => $this->order,
+            'subtotal' => $this->subtotal,
+            'total'    => $this->total,
         ]);
     }
 }

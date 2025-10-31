@@ -83,7 +83,14 @@
                                 <div class="text-xs text-gray-500">{{ $order->user->email }}</div>
                             </td>
                             <td class="px-4 py-3">
-                                <div class="text-sm text-gray-800">₹{{ number_format($order->total_amount, 2) }}</div>
+                                @php
+                                    // Calculate subtotal from all order items (price × quantity)
+                                    $subtotal = $order->orderItems->sum(function ($item) {
+                                        return $item->book_price * $item->quantity;
+                                    });
+                                @endphp
+
+                                <div class="text-sm text-gray-800">₹{{ number_format($subtotal, 2) }}</div>
                                 @if($order->total_discount)
                                     <div class="text-xs text-green-600">-₹{{ number_format($order->total_discount, 2) }}</div>
                                 @endif

@@ -24,6 +24,8 @@ use \App\Livewire\Admin\Author\Index as Show;
 use \App\Livewire\Admin\Author\Create as Add;
 use App\Livewire\Admin\Author\Edit;
 use App\Livewire\Admin\Author\View;
+use App\Livewire\Admin\Invoice\OrderInvoice;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     return view('welcome');
@@ -53,6 +55,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/view-seller-book/{slug}', ViewSellerBook::class)->name('view-seller-book');
         Route::get('/edit-seller-book/{slug}', EditSellerBook::class)->name('edit-seller-book');
         Route::get('/manage-all-books', ManageAllBooks::class)->name('manage-all-books');
+        Route::get('view-order/invoice/{id}', OrderInvoice::class)->name('order-invoice');
     });
 });
 
