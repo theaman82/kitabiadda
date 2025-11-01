@@ -5,53 +5,39 @@
         <div class="mb-8">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900">Authors Management</h1>
-                    <p class="text-gray-600 mt-2">Manage all registered authors in the system</p>
+                    <h1 class="text-3xl font-medium text-gray-900">Authors Management</h1>
                 </div>
-                <a wire:navigate href="{{ route('authors.add') }}"
-                    class="inline-flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg border border-blue-700 transition-all duration-200">
-                    <i class="fa-solid fa-user-plus text-sm"></i>
-                    Add New Author
-                </a>
-            </div>
-        </div>
-
-        <!-- Filters -->
-        <div class="mb-6 bg-white border border-gray-200 rounded-lg p-4">
-            <div class="flex flex-col sm:flex-row gap-4">
-                <!-- Search -->
-                <div class="flex-1">
-                    <div class="relative">
-                        <i
-                            class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-                        <input type="text" wire:model.live="search" placeholder="Search authors by name or bio..."
-                            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors duration-200">
+                <div class="flex items-center space-x-2">
+                    <!-- Search -->
+                    <div class="flex-1">
+                        <div class="relative">
+                            <i
+                                class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" wire:model.live="search" placeholder="Search authors by name or bio..."
+                                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors duration-200">
+                        </div>
                     </div>
-                </div>
 
-                <!-- Status Filter -->
-                <div class="sm:w-48">
-                    <select wire:model.live="statusFilter"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors duration-200">
-                        <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
+                    <!-- Status Filter -->
+                    <div class="sm:w-48">
+                        <select wire:model.live="statusFilter"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors duration-200">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <a wire:navigate href="{{ route('authors.add') }}"
+                        class="inline-flex items-center justify-center gap-3 bg-primary hover:bg-secondary text-white font-semibold px-3 py-2 rounded-lg transition-all duration-200">
+                        <i class="fa-solid fa-user-plus text-sm"></i>
+                        Add Author
+                    </a>
                 </div>
             </div>
         </div>
 
         <!-- Authors Table -->
         <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <!-- Table Header -->
-            <div class="border-b border-gray-200 bg-gray-50 px-6 py-4">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-semibold text-gray-900">Authors List</h3>
-                    <span class="text-sm text-gray-500">
-                        {{ $authors->count() }} {{ Str::plural('author', $authors->count()) }}
-                    </span>
-                </div>
-            </div>
 
             <!-- Table -->
             <div class="overflow-x-auto">
@@ -66,10 +52,7 @@
                                 class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                 Genres
                             </th>
-                            <th
-                                class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                                Date of Birth
-                            </th>
+
                             <th
                                 class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                                 Education
@@ -93,25 +76,15 @@
                             <tr class="hover:bg-gray-50 transition-colors duration-150">
                                 <!-- Author Column -->
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center">
+                                    <div class="flex items-center gap-2">
                                         <div class="flex-shrink-0 h-12 w-12">
-                                            @if ($author->profile_photo && Storage::exists('public/' . $author->profile_photo))
-                                                <img class="h-12 w-12 rounded-full object-cover border border-gray-200"
-                                                    src="{{ asset('storage/' . $author->profile_photo) }}"
-                                                    alt="{{ $author->name }}">
-                                            @else
-                                                <div
-                                                    class="h-12 w-12 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center">
-                                                    <i class="fa-solid fa-user text-gray-400"></i>
-                                                </div>
-                                            @endif
-                                        </div>
-                                        <div class="ml-4">
-                                            <div class="text-sm font-medium text-gray-900">{{ $author->name }}</div>
-                                            <div class="text-sm text-gray-500">
-                                                {{ Str::limit($author->bio, 25) ?: 'No bio' }}
+                                            <div
+                                                class="h-12 w-12 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center">
+                                                <i class="fa-solid fa-user text-gray-400"></i>
                                             </div>
                                         </div>
+                                        <div class="text-sm font-medium text-gray-900">{{ $author->name }}</div>
+
                                     </div>
                                 </td>
 
@@ -143,12 +116,6 @@
                                         @endif
                                     </div>
                                 </td>
-
-                                <!-- Date of Birth Column -->
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ $author->dob ? \Carbon\Carbon::parse($author->dob)->format('M d, Y') : '-' }}
-                                </td>
-
                                 <!-- Education Column -->
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                     {{ $author->education ?: '-' }}
@@ -161,22 +128,23 @@
 
                                 <!-- Status Column -->
                                 <td class="px-4 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <label class="relative inline-flex items-center cursor-pointer">
-                                                <input type="checkbox" 
-                                                    wire:click="toggleStatus({{ $author->id }})"
-                                                    class="sr-only peer" 
-                                                    {{ $author->status === 'active' ? 'checked' : '' }}
-                                                    wire:loading.attr="disabled">
-                                                <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:outline-none peer-checked:bg-green-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all transition-colors duration-300 peer-checked:after:translate-x-full"></div>
-                                            </label>
-                                            <span class="text-sm text-gray-600">
-                                                {{ ucfirst($author->status) }}
-                                            </span>
-                                            <span wire:loading wire:target="toggleStatus({{ $author->id }})" class="text-gray-500">
-                                                ...
-                                            </span>
-                                        </div>
+                                    <div class="flex items-center gap-3">
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" wire:click="toggleStatus({{ $author->id }})"
+                                                class="sr-only peer" {{ $author->status === 'active' ? 'checked' : '' }}
+                                                wire:loading.attr="disabled">
+                                            <div
+                                                class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:outline-none peer-checked:bg-green-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all transition-colors duration-300 peer-checked:after:translate-x-full">
+                                            </div>
+                                        </label>
+                                        <span class="text-sm text-gray-600">
+                                            {{ ucfirst($author->status) }}
+                                        </span>
+                                        <span wire:loading wire:target="toggleStatus({{ $author->id }})"
+                                            class="text-gray-500">
+                                            ...
+                                        </span>
+                                    </div>
                                 </td>
 
                                 <!-- Actions Column -->
@@ -197,11 +165,10 @@
                                         </a>
 
                                         <!-- Delete Button -->
-                                        <button wire:click="delete({{ $author->id }})"
-                                            wire:confirm="Are you sure you want to delete this author?"
-                                            class="text-red-600 hover:text-red-900 transition-colors duration-200"
-                                            title="Delete Author">
-                                            <i class="fa-solid fa-trash text-sm"></i>
+                                        <button wire:click="confirmDelete({{ $author->id }})"
+                                            class="text-red-600 hover:text-red-800 transition-colors text-sm font-medium flex items-center gap-1">
+                                            <i class="fas fa-trash text-xs"></i>
+                                            Delete
                                         </button>
                                     </div>
                                 </td>
