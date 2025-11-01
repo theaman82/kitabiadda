@@ -69,7 +69,7 @@
                                     </div>
                                     <div>
                                         <p class="text-[#19183B] font-medium text-sm">{{ $book->title }}</p>
-                                        <p class="text-[#708993] text-xs">by {{ $book->publisher->name }}</p>
+                                        {{-- <p class="text-[#708993] text-xs">by {{ $book->publisher->name }}</p> --}}
                                     </div>
                                 </div>
                             </td>
@@ -101,12 +101,12 @@
                                         <i class="fas fa-eye"></i>
                                         <span>View</span>
                                     </a>
-                                    <a href="#"
+                                    <a href="{{ route('seller.books.edit', $book->slug ) }}"
                                         class="text-[#19183B] hover:text-[#708993] transition-colors duration-200 flex items-center gap-1 text-sm">
                                         <i class="fas fa-edit"></i>
                                         <span>Edit</span>
                                     </a>
-                                    <a href="#"
+                                    <a href="{{ route('seller.books.delete', $book->slug ) }}"
                                         class="text-red-500 hover:text-red-700 transition-colors duration-200 flex items-center gap-1 text-sm">
                                         <i class="fas fa-trash"></i>
                                         <span>Delete</span>
@@ -121,6 +121,7 @@
                 </tbody>
             </table>
         </div>
+    
 
         <!-- Pagination -->
         <div class="flex items-center justify-between mt-6 px-4 py-3 bg-white border border-[#A1C2BD] rounded-lg">

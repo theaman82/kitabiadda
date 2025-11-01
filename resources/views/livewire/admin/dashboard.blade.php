@@ -140,30 +140,16 @@
                                             Edit
                                         </button>
                                     </div>
-                                </div>
-                            </div>
-
-                            <!-- Book Card 2 -->
-                            <div
-                                class="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-200">
-                                <div class="relative">
-                                    <img src="https://via.placeholder.com/300x200?text=Book+2" alt="The Moonlight Tales"
-                                        class="w-full h-40 object-cover">
-                                    <span
-                                        class="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded font-medium">
-                                        98 Sold
-                                    </span>
-                                </div>
-                                <div class="p-4">
-                                    <h3 class="text-gray-900 font-semibold text-sm mb-1 line-clamp-1">The Moonlight
-                                        Tales</h3>
-                                    <p class="text-gray-500 text-xs mb-3">by Emma Davis</p>
-                                    <div class="flex justify-between items-center">
-                                        <span class="text-indigo-600 font-bold text-sm">₹399</span>
-                                        <button
-                                            class="bg-gray-600 hover:bg-gray-700 text-white text-xs px-3 py-1.5 rounded transition-colors">
-                                            Edit
-                                        </button>
+                                    <div class="p-4">
+                                        <h3 class="text-slate-800 font-semibold truncate">{{ $book->title }}</h3>
+                                        <p class="text-sm text-slate-500 mb-2 truncate">by {{ $book->author_name ?? 'Unknown' }}</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-indigo-600 font-bold">₹{{ number_format($book->price, 2) }}</span>
+                                            {{-- <a wire:navigate href="{{ route('edit-seller-book', $book->slug) }}" 
+                                            class="text-white bg-teal-600 text-sm px-3 py-1 rounded-lg hover:bg-teal-700">
+                                                Edit
+                                            </a> --}}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
