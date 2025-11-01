@@ -19,6 +19,23 @@ class BookList extends Component
     #[Url(as: 'per')]  public $perPage    = 10;
 
     #[Layout('components.layouts.seller')]
+
+
+    public function delete($slug)
+    {
+
+        $book = Book::where('slug', $slug)->firstOrFail();
+
+
+        if ($book->primaryImage) {
+            Storage::delete($book->primaryImage->path);
+        }
+        $book->delete();
+
+
+        session()->flash('success', 'Book deleted successfully!');
+        return redirect()->route('seller.books.list');
+    }
     public function render()
     {
         $query = Book::query()

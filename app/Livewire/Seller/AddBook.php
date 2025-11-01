@@ -244,6 +244,7 @@ class AddBook extends Component
             'height' => $this->height,
             'width' => $this->width,
             'weight' => $this->weight,
+             
         ]);
 
         $imageUrls = [];

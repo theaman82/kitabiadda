@@ -63,6 +63,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
 Route::middleware(['auth', 'seller'])->group(function () {
     Route::name("seller.")->prefix("seller")->group(function () {
         require __DIR__ . "/seller.php";
+    
     });
 });
 

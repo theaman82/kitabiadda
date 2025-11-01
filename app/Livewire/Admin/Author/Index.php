@@ -8,13 +8,27 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Illuminate\Support\Facades\Storage;
+use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.admin')]
 class Index extends Component
 {
+    use WithFileUploads;
     public $authors;
     public $search = '';
     public $statusFilter = '';
+    protected $listeners = [
+        'itemDeleted' => 'refreshData',
+    ];
+    public function confirmDelete($authorId)
+    {
+        $Author = Author::find($authorId);
+        $this->dispatch('confirm', Author::class, $authorId, $Author->name);
+    }
+    public function refreshData()
+    {
+        $this->resetPage();
+    }
 
     public function mount()
     {
@@ -27,7 +41,7 @@ class Index extends Component
 
         if ($this->search) {
             $query->whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($this->search) . '%'])
-                  ->orWhereRaw('LOWER(bio) LIKE ?', ['%' . strtolower($this->search) . '%']);
+                ->orWhereRaw('LOWER(bio) LIKE ?', ['%' . strtolower($this->search) . '%']);
         }
 
         if ($this->statusFilter) {
@@ -51,20 +65,20 @@ class Index extends Component
     {
         $author = Author::findOrFail($id);
         $author->delete();
-        
+
         $this->loadAuthors();
         session()->flash('success', 'Author deleted successfully!');
     }
-     public function toggleStatus($id)
-{
-    $author = Author::findOrFail($id);
-    
-    // Toggle between 'active' and 'inactive' enum values
-    $newStatus = $author->status === 'active' ? 'inactive' : 'active';
-    $author->update(['status' => $newStatus]);
+    public function toggleStatus($id)
+    {
+        $author = Author::findOrFail($id);
 
-    $this->dispatch('notify', message: 'Status updated successfully.');
-}
+        // Toggle between 'active' and 'inactive' enum values
+        $newStatus = $author->status === 'active' ? 'inactive' : 'active';
+        $author->update(['status' => $newStatus]);
+
+        $this->dispatch('notify', message: 'Status updated successfully.');
+    }
     public function render()
     {
         return view('livewire.admin.author.index');

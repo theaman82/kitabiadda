@@ -6,11 +6,13 @@ use App\Models\Author;
 use App\Models\Category; // Add this import
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Storage;
 
 #[Layout('components.layouts.admin')]
 class AddAuthor extends Component
 {
+    use WithFileUploads;
     public $authorId = null;
     public $isEditing = false;
 
