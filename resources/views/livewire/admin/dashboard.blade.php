@@ -148,10 +148,10 @@
                                         <p class="text-sm text-slate-500 mb-2 truncate">by {{ $book->author_name ?? 'Unknown' }}</p>
                                         <div class="flex justify-between items-center">
                                             <span class="text-indigo-600 font-bold">₹{{ number_format($book->price, 2) }}</span>
-                                            <a wire:navigate href="{{ route('edit-seller-book', $book->slug) }}" 
+                                            {{-- <a wire:navigate href="{{ route('edit-seller-book', $book->slug) }}" 
                                             class="text-white bg-teal-600 text-sm px-3 py-1 rounded-lg hover:bg-teal-700">
                                                 Edit
-                                            </a>
+                                            </a> --}}
                                         </div>
                                     </div>
                                 </div>

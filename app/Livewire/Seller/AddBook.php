@@ -7,6 +7,7 @@ use App\Models\Author;
 use App\Models\Book;
 use App\Models\Book_images;
 use App\Models\Category;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
@@ -205,6 +206,7 @@ class AddBook extends Component
             'height' => $this->height,
             'width' => $this->width,
             'weight' => $this->weight,
+             
         ]);
 
         $imageUrls = [];
