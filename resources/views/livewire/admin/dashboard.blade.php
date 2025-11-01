@@ -148,8 +148,8 @@
                                             {{-- <a wire:navigate href="{{ route('edit-seller-book', $book->slug) }}" 
                                             class="text-white bg-teal-600 text-sm px-3 py-1 rounded-lg hover:bg-teal-700">
                                                 Edit
-                                            </a> --}}
-                                        </div>
+                                            </a>
+                                        </div> --}}
                                     </div>
                                 </div>
                             </div>
