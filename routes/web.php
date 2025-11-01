@@ -56,6 +56,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/edit-book/{slug}', EditSellerBook::class)->name('edit-book');
         Route::get('/manage-all-books', ManageAllBooks::class)->name('manage-all-books');
         Route::get('view-order/invoice/{id}', OrderInvoice::class)->name('order-invoice');
+        
     });
 });
 
