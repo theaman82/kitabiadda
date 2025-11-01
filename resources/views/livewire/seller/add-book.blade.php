@@ -209,7 +209,7 @@
                             <div class="form-group">
                                 <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
                                     <i class="fas fa-tag text-[#19183B] mr-2 text-sm"></i>
-                                    Price (₹) <span class="text-red-500 ml-1">*</span>
+                                    Price selling (₹) <span class="text-red-500 ml-1">*</span>
                                 </label>
                                 <input type="number" step="0.01" wire:model.live.defer="price"
                                     class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
