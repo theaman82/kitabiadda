@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Book extends Model
 {
@@ -14,7 +16,7 @@ class Book extends Model
         'category_id',
         'author_id',
         'edition',
-        'publisher',
+        'publisher_id', // ✅ corrected field name
         'language',
         'total_pages',
         'isbn',
@@ -27,42 +29,58 @@ class Book extends Model
         'height',
         'width',
         'weight',
-        'status'
+        'status',
+        'primary_image_id', // ✅ for linking with primary image
     ];
 
-    // Relationship with the user who is selling the book
+    // 🔹 Relations
+
+    // Book belongs to user (seller)
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sold_by');
     }
 
-    // Relationship with category
+    // Book belongs to category
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    // Relationship with author
+    // Book belongs to author
     public function author(): BelongsTo
-
     {
         return $this->belongsTo(Author::class);
     }
-    public function orderItems()
+
+    // Book belongs to publisher
+    public function publisher(): BelongsTo
+    {
+        return $this->belongsTo(Publisher::class);
+    }
+
+    // Book has many order items
+    public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
-    public function publisher()
+
+    // Book has many images
+    public function images(): HasMany
     {
-        return $this->belongsTo(Publisher::class);
-    }  
+        return $this->hasMany(Book_images::class);
+    }
+
+    // Book has one primary image
+  public function primaryImage(): HasOne
+    {
+        return $this->hasOne(Book_images::class)->where('is_primary', true);
+    }
+
+    // 🔹 Casts
     protected $casts = [
         'price' => 'decimal:2',
         'mrp' => 'decimal:2',
         'quantity' => 'integer',
     ];
-    public function primaryImage(): BelongsTo
-    {
-        return $this->belongsTo(Book_images::class, 'primary_image_id');
-    }
 }
