@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Books;
 
 use App\Models\Book;
 use App\Models\Category;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
@@ -74,20 +75,20 @@ class BookList extends Component
         $this->resetPage();
     }
 
-    public function delete($id)
-    {
-        $book = Book::findOrFail($id);
+    // public function delete($id)
+    // {
+    //     $book = Book::findOrFail($id);
 
-        // Delete primary image file
-        if ($book->primaryImage && file_exists(public_path($book->primaryImage->image_path))) {
-            unlink(public_path($book->primaryImage->image_path));
-        }
+    //     // Delete primary image file
+    //     if ($book->primaryImage && file_exists(public_path($book->primaryImage->image_path))) {
+    //         unlink(public_path($book->primaryImage->image_path));
+    //     }
 
-        $book->delete();
+    //     $book->delete();
 
-        $this->dispatch('toast', [
-            'message' => 'Book deleted successfully!',
-            'type'    => 'success'
-        ]);
-    }
+    //     $this->dispatch('toast', [
+    //         'message' => 'Book deleted successfully!',
+    //         'type'    => 'success'
+    //     ]);
+    // }
 }
