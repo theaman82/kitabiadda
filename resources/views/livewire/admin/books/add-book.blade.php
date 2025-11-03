@@ -314,159 +314,162 @@
                 @endif
 
                 <!-- STEP 3 -->
-                @if ($currentStep == 3)
-                    <div class="space-y-6">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div class="form-group">
-                                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
-                                    <i class="fas fa-star text-[#19183B] mr-2 text-sm"></i>
-                                    Condition <span class="text-red-500 ml-1">*</span>
-                                </label>
-                                <select wire:model.live="condition"
-                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                    <option value="">Select Condition</option>
-                                    <option value="new">New</option>
-                                    <option value="old">Used</option>
-                                </select>
-                                @error('condition')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
-                            </div>
+               @if ($currentStep == 3)
+    <div class="space-y-6">
+        {{-- CONDITION & QUANTITY --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="form-group">
+                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
+                    Condition <span class="text-red-500 ml-1">*</span>
+                </label>
+                <select wire:model.live="condition"
+                        class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
+                    <option value="">Select Condition</option>
+                    <option value="new">New</option>
+                    <option value="old">Used</option>
+                </select>
+                @error('condition')
+                    <p class="text-red-500 text-sm mt-2 flex items-center">{{ $message }}</p>
+                @enderror
+            </div>
 
-                            <div class="form-group">
-                                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
-                                    <i class="fas fa-boxes text-[#19183B] mr-2 text-sm"></i>
-                                    Quantity <span class="text-red-500 ml-1">*</span>
-                                </label>
-                                <input type="number" wire:model.live="quantity"
-                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('quantity')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
-                            </div>
-                        </div>
+            <div class="form-group">
+                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
+                    Quantity <span class="text-red-500 ml-1">*</span>
+                </label>
+                <input type="number" wire:model.live="quantity"
+                       class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
+                @error('quantity')
+                    <p class="text-red-500 text-sm mt-2 flex items-center">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div class="form-group">
-                                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
-                                    <i class="fas fa-arrows-alt-v text-[#19183B] mr-2 text-sm"></i>
-                                    Height (cm)
-                                </label>
-                                <input type="text" wire:model.live="height"
-                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('height')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
-                            </div>
+        {{-- DIMENSIONS (optional) --}}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="form-group">
+                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
+                    Height (cm)
+                </label>
+                <input type="text" wire:model.live="height"
+                       class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
+                @error('height')
+                    <p class="text-red-500 text-sm mt-2 flex items-center">{{ $message }}</p>
+                @enderror
+            </div>
 
-                            <div class="form-group">
-                                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
-                                    <i class="fas fa-arrows-alt-h text-[#19183B] mr-2 text-sm"></i>
-                                    Width (cm)
-                                </label>
-                                <input type="text" wire:model.live="width"
-                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('width')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
-                            </div>
+            <div class="form-group">
+                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
+                    Width (cm)
+                </label>
+                <input type="text" wire:model.live="width"
+                       class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
+                @error('width')
+                    <p class="text-red-500 text-sm mt-2 flex items-center">{{ $message }}</p>
+                @enderror
+            </div>
 
-                            <div class="form-group">
-                                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
-                                    <i class="fas fa-weight text-[#19183B] mr-2 text-sm"></i>
-                                    Weight (gm)
-                                </label>
-                                <input type="text" wire:model.live="weight"
-                                    class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
-                                @error('weight')
-                                    <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                            class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                                @enderror
-                            </div>
-                        </div>
+            <div class="form-group">
+                <label class="block text-sm font-medium text-[#19183B] mb-2 flex items-center">
+                    Weight (gm)
+                </label>
+                <input type="text" wire:model.live="weight"
+                       class="w-full border border-[#A1C2BD] rounded-lg p-3 focus:ring-2 focus:ring-[#19183B]/30 focus:border-[#19183B] outline-none transition-all duration-300 text-[#19183B]">
+                @error('weight')
+                    <p class="text-red-500 text-sm mt-2 flex items-center">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
 
-                        <div class="form-group">
-                            <label class="block text-sm font-medium text-[#19183B] mb-3 flex items-center">
-                                <i class="fas fa-images text-[#19183B] mr-2"></i>
-                                Add Book Images <span class="text-red-500 ml-1">*</span> (First image will be primary, max 4)
-                            </label>
-                            <div
-                                class="border-2 border-dashed border-[#A1C2BD] rounded-lg p-6 text-center transition-all duration-300 hover:border-[#19183B] bg-[#E7F2EF]">
-                                <input type="file" accept="image/*" multiple wire:model.live="images"
-                                    class="hidden" id="image-upload">
-                                <label for="image-upload" class="cursor-pointer block">
-                                    <i class="fas fa-cloud-upload-alt text-3xl text-[#19183B] mb-3"></i>
-                                    <p class="text-[#19183B] font-medium">Click to upload images</p>
-                                    <p class="text-[#708993] text-sm mt-1">PNG, JPG, JPEG, WEBP up to 5MB each</p>
-                                </label>
-                            </div>
+        {{-- IMAGES --}}
+        <div class="form-group">
+            <label class="block text-sm font-medium text-[#19183B] mb-3 flex items-center">
+                Add Book Images <span class="text-red-500 ml-1">*</span> (First image = primary, max 4)
+            </label>
+            <div class="border-2 border-dashed border-[#A1C2BD] rounded-lg p-6 text-center transition-all duration-300 hover:border-[#19183B] bg-[#E7F2EF]">
+                <input type="file" accept="image/*" multiple wire:model.live="images" class="hidden" id="image-upload">
+                <label for="image-upload" class="cursor-pointer block">
+                    <p class="text-[#19183B] font-medium">Click to upload images</p>
+                    <p class="text-[#708993] text-sm mt-1">PNG, JPG, JPEG, WEBP up to 5MB each</p>
+                </label>
+            </div>
 
-                            <!-- Image Previews -->
-                            <div class="flex flex-wrap gap-4 mt-6">
-                                @if ($uploadingImages)
-                                    <div class="flex space-x-4">
-                                        <div
-                                            class="bg-[#E7F2EF] border-2 border-dashed border-[#A1C2BD] rounded-lg w-28 h-28 flex items-center justify-center animate-pulse">
-                                            <i class="fas fa-spinner fa-spin text-[#19183B]"></i>
-                                        </div>
-                                        <div
-                                            class="bg-[#E7F2EF] border-2 border-dashed border-[#A1C2BD] rounded-lg w-28 h-28 flex items-center justify-center animate-pulse">
-                                            <i class="fas fa-spinner fa-spin text-[#19183B]"></i>
-                                        </div>
-                                    </div>
-                                @elseif ($images)
-                                    @foreach ($images as $index => $image)
-                                        <div class="relative group">
-                                            <img src="{{ $image->temporaryUrl() }}"
-                                                class="h-28 w-28 object-cover rounded-lg border border-[#A1C2BD] transition-all duration-300">
-                                            @if ($index === 0)
-                                                <span
-                                                    class="absolute top-2 left-2 bg-[#19183B] text-white text-xs px-2 py-1 rounded">Primary</span>
-                                            @endif
-                                            <button type="button" wire:click="$set('images', [])" 
-                                                class="absolute -top-2 -right-2 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                                <i class="fas fa-times text-xs"></i>
-                                            </button>
-                                        </div>
-                                    @endforeach
-                                @endif
-                            </div>
-                            @error('images')
-                                <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                        class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                            @enderror
-                            @error('images.*')
-                                <p class="text-red-500 text-sm mt-2 flex items-center"><i
-                                        class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
-                            @enderror
-                        </div>
+            <div class="flex flex-wrap gap-4 mt-6">
+                @if ($uploadingImages)
+                    <div class="bg-[#E7F2EF] border-2 border-dashed border-[#A1C2BD] rounded-lg w-28 h-28 flex items-center justify-center animate-pulse">
+                        
                     </div>
-
-                    <div class="mt-8 flex justify-between">
-                        <button type="button" wire:click="previousStep" wire:loading.attr="disabled"
-                            wire:target="previousStep"
-                            class="bg-[#708993] hover:bg-[#5a727a] text-white px-8 py-3 rounded-lg transition-all duration-300 flex items-center gap-2">
-                            <i class="fas fa-arrow-left mr-1"></i>
-                            <span wire:loading.remove wire:target="previousStep">Previous</span>
-                            <span wire:loading wire:target="previousStep">
-                                <i class="fas fa-spinner fa-spin"></i> Loading...
-                            </span>
-                        </button>
-                        <button type="submit" wire:loading.attr="disabled"
-                            class="bg-[#A1C2BD] hover:bg-[#8fb0ab] text-[#19183B] px-8 py-3 rounded-lg transition-all duration-300 flex items-center gap-2 font-medium">
-                            <span wire:loading.remove>
-                                <i class="fas fa-check mr-1"></i> Submit Book
-                            </span>
-                            <span wire:loading>
-                                <i class="fas fa-spinner fa-spin"></i> Submitting...
-                            </span>
-                        </button>
-                    </div>
+                @elseif ($images)
+                    @foreach ($images as $index => $image)
+                        <div class="relative group">
+                            <img src="{{ $image->temporaryUrl() }}"
+                                 class="h-28 w-28 object-cover rounded-lg border border-[#A1C2BD]">
+                            @if ($index === 0)
+                                <span class="absolute top-2 left-2 bg-[#19183B] text-white text-xs px-2 py-1 rounded">Primary</span>
+                            @endif
+                            <button type="button"
+                                    wire:click="$set('images', collect($images)->where('temporaryUrl', '!=', '{{ $image->temporaryUrl() }}')->values()->toArray())"
+                                    class="absolute -top-2 -right-2 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                
+                            </button>
+                        </div>
+                    @endforeach
                 @endif
+            </div>
+
+            @error('images')
+                <p class="text-red-500 text-sm mt-2 flex items-center">{{ $message }}</p>
+            @enderror
+            @error('images.*')
+                <p class="text-red-500 text-sm mt-2 flex items-center">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- DRAFT TOGGLE (new) --}}
+        <div class="form-group">
+            <label class="flex items-center gap-3 text-[#19183B] text-sm font-medium cursor-pointer">
+                <input type="checkbox" wire:model.live="is_draft"
+                       class="w-5 h-5 text-[#19183B] rounded focus:ring-[#19183B]/30">
+                <span>Save as Draft</span>
+            </larıyla
+            </label>
+            <p class="text-xs text-[#708993] mt-1">
+                If checked the book will be saved as a draft and will **not** appear on the storefront until you publish it.
+            </p>
+        </div>
+    </div>
+
+    {{-- ACTION BUTTONS --}}
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" wire:click="previousStep" wire:loading.attr="disabled"
+                class="bg-[#708993] hover:bg-[#5a727a] text-white px-8 py-3 rounded-lg flex items-center gap-2">
+            <span wire:loading.remove wire:target="previousStep">Previous</span>
+            <span wire:loading wire:target="previousStep">Loading...</span>
+        </button>
+
+        <div class="flex gap-3">
+            {{-- Save as Draft button – uses the same submit() method (is_draft = true) --}}
+            <button type="button"
+                    wire:click="saveAsDraft"
+                    wire:loading.attr="disabled"
+                    class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg flex items-center gap-2">
+                <span wire:loading.remove wire:target="saveAsDraft">Save as Draft</span>
+                <span wire:loading wire:target="saveAsDraft">Saving...</span>
+            </button>
+
+            <button type="submit"
+                    wire:loading.attr="disabled"
+                    class="bg-[#A1C2BD] hover:bg-[#8fb0ab] text-[#19183B] px-8 py-3 rounded-lg flex items-center gap-2 font-medium">
+                <span wire:loading.remove>
+                    Submit Book
+                </span>
+                <span wire:loading>
+                    Submitting...
+                </span>
+            </button>
+        </div>
+    </div>
+@endif
             </form>
         </div>
     </div>

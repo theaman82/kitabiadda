@@ -390,15 +390,21 @@
                                 <i class="fas fa-spinner fa-spin"></i> Loading...
                             </span>
                         </button>
-                        <button type="submit" wire:loading.attr="disabled"
-                            class="bg-[#A1C2BD] hover:bg-[#8fb0ab] text-[#19183B] px-8 py-3 rounded-lg transition-all duration-300 flex items-center gap-2 font-medium">
-                            <span wire:loading.remove>
-                                <i class="fas fa-check mr-1"></i> Submit Book
-                            </span>
-                            <span wire:loading>
-                                <i class="fas fa-spinner fa-spin"></i> Submitting...
-                            </span>
-                        </button>
+                        <div class="mt-8 flex justify-between items-center">
+                    <button type="button" wire:click="previousStep" class="bg-gray-600 text-white px-8 py-3 rounded-lg">Previous</button>
+
+                    <button type="button" wire:click="saveAsDraft"
+                            class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg flex items-center gap-2">
+                        <span wire:loading.remove wire:target="saveAsDraft">Save as Draft</span>
+                        <span wire:loading wire:target="saveAsDraft">Saving...</span>
+                    </button>
+
+                    <button type="submit"
+                            class="bg-[#19183B] hover:bg-[#2a2852] text-white px-8 py-3 rounded-lg flex items-center gap-2">
+                        <span wire:loading.remove>Submit Book</span>
+                        <span wire:loading>Submitting...</span>
+                    </button>
+                </div>
                     </div>
                 @endif
             </form>
