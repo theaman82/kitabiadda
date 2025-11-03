@@ -59,5 +59,9 @@ class Order extends Model
     {
         return round($this->book_price - $this->shipping_charge, 2);
     }
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class);
+    }
 
 }
