@@ -3,7 +3,8 @@
 namespace App\Livewire\Admin\Author;
 
 use App\Models\Author;
-use App\Models\Category; // Add this import
+use App\Models\Category;
+use Illuminate\Support\Facades\Storage as FacadesStorage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -13,6 +14,7 @@ use Storage;
 class AddAuthor extends Component
 {
     use WithFileUploads;
+
     public $authorId = null;
     public $isEditing = false;
 
@@ -27,7 +29,6 @@ class AddAuthor extends Component
     public $language = '';
     public $status = 'active';
 
-   
     public function mount($id = null)
     {
         if ($id) {
@@ -45,10 +46,7 @@ class AddAuthor extends Component
         $this->bio = $author->bio;
         $this->existing_photo = $author->profile_photo;
         $this->dob = $author->dob;
-
-        // FIX: Check if genre is already an array or needs decoding
         $this->genre = $this->getGenreAsArray($author->genre);
-
         $this->education = $author->education;
         $this->language = $author->language;
         $this->status = $author->status;
@@ -89,7 +87,7 @@ class AddAuthor extends Component
             'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'dob' => 'nullable|date|before:today',
             'genre' => 'required|array|min:1',
-            'genre.*' => 'string|in:'.implode(',', $this->genreOptions), // Use dynamic options
+            'genre.*' => 'string|in:'.implode(',', $this->genreOptions),
             'education' => 'nullable|string|max:255',
             'language' => 'nullable|string|max:255',
             'status' => 'required|in:active,inactive',
@@ -110,10 +108,7 @@ class AddAuthor extends Component
     public function save()
     {
         try {
-            \Log::info('Starting save method', ['isEditing' => $this->isEditing, 'authorId' => $this->authorId]);
-
             $validated = $this->validate();
-            \Log::info('Validation passed', $validated);
 
             $authorData = [
                 'name' => $this->name,
@@ -125,48 +120,29 @@ class AddAuthor extends Component
                 'status' => $this->status,
             ];
 
-            \Log::info('Author data prepared', $authorData);
-
             // Handle profile photo upload
             if ($this->profile_photo) {
-                \Log::info('Processing profile photo upload');
-
-                // Delete old photo if exists and we're editing
                 if ($this->isEditing && $this->existing_photo) {
-                    Storage::disk('public')->delete($this->existing_photo);
+                    FacadesStorage::disk('public')->delete($this->existing_photo);
                 }
 
                 $filename = 'author_'.time().'.'.$this->profile_photo->getClientOriginalExtension();
                 $path = $this->profile_photo->storeAs('authors', $filename, 'public');
                 $authorData['profile_photo'] = $path;
-
-                \Log::info('Profile photo stored', ['path' => $path]);
             } elseif ($this->isEditing) {
-                // Keep existing photo when editing
                 $authorData['profile_photo'] = $this->existing_photo;
             }
 
             if ($this->isEditing) {
-                // Update existing author
-                \Log::info('Updating author', ['id' => $this->authorId, 'data' => $authorData]);
-
                 $author = Author::find($this->authorId);
                 if ($author) {
-                    $updated = $author->update($authorData);
-                    \Log::info('Update result', ['updated' => $updated, 'author' => $author->toArray()]);
-                } else {
-                    \Log::error('Author not found for update', ['id' => $this->authorId]);
+                    $author->update($authorData);
                 }
             } else {
-                // Create new author
-                \Log::info('Creating new author');
-                $author = Author::create($authorData);
-                \Log::info('Author created', ['id' => $author->id]);
+                Author::create($authorData);
             }
 
-            // Clear temporary file upload
             $this->profile_photo = null;
-
             $this->dispatch('notify', message: 'Author saved successfully!');
 
             if (! $this->isEditing) {
@@ -174,8 +150,6 @@ class AddAuthor extends Component
             }
 
         } catch (\Exception $e) {
-            \Log::error('Error saving author: '.$e->getMessage());
-            \Log::error($e->getTraceAsString());
             $this->dispatch('notify', message: 'Error saving author: '.$e->getMessage(), type: 'error');
         }
     }
@@ -183,7 +157,7 @@ class AddAuthor extends Component
     public function removePhoto()
     {
         if ($this->existing_photo) {
-            Storage::disk('public')->delete($this->existing_photo);
+            FacadesStorage::disk('public')->delete($this->existing_photo);
             Author::where('id', $this->authorId)->update(['profile_photo' => null]);
             $this->existing_photo = null;
         }
@@ -202,7 +176,7 @@ class AddAuthor extends Component
     public function render()
     {
         return view('livewire.admin.author.add-author', [
-            'genreOptions' => $this->genreOptions, // This now uses the dynamic property
+            'genreOptions' => $this->genreOptions,
         ]);
     }
 }

@@ -2,33 +2,29 @@
 
 namespace App\Livewire\Admin\Author;
 
+use App\Helpers\ImageKitHelper;
 use App\Models\Author;
 use App\Models\Category;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\On;
 use Livewire\Component;
-use Illuminate\Support\Facades\Storage;
 use Livewire\WithFileUploads;
 
 #[Layout('components.layouts.admin')]
 class Index extends Component
 {
     use WithFileUploads;
-    public $authors;
+
     public $search = '';
     public $statusFilter = '';
-    protected $listeners = [
-        'itemDeleted' => 'refreshData',
-    ];
-    public function confirmDelete($authorId)
-    {
-        $Author = Author::find($authorId);
-        $this->dispatch('confirm', Author::class, $authorId, $Author->name);
-    }
-    public function refreshData()
-    {
-        $this->resetPage();
-    }
+    public $authors;
+
+    // Modal control
+    public $showModal = false;
+    public $editMode = false;
+    public $editAuthorId = null;
+
+    // Form fields
+    public $name, $bio, $profile_photo, $existing_photo, $dob, $genre = [], $education, $language, $status = 'active';
 
     public function mount()
     {
@@ -40,47 +36,150 @@ class Index extends Component
         $query = Author::query();
 
         if ($this->search) {
-            $query->whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($this->search) . '%'])
-                ->orWhereRaw('LOWER(bio) LIKE ?', ['%' . strtolower($this->search) . '%']);
+            $query->where(function ($q) {
+                $q->where('name', 'like', "%{$this->search}%")
+                    ->orWhere('bio', 'like', "%{$this->search}%");
+            });
         }
 
         if ($this->statusFilter) {
             $query->where('status', $this->statusFilter);
         }
 
-        $this->authors = $query->latest()->get();
+        $this->authors = $query->orderBy('id', 'desc')->get();
     }
 
-    public function updatedSearch()
+    public function updated($property)
     {
-        $this->loadAuthors();
+        if (in_array($property, ['search', 'statusFilter'])) {
+            $this->loadAuthors();
+        }
     }
 
-    public function updatedStatusFilter()
+    public function toggleStatus($id)
     {
+        $author = Author::find($id);
+        if ($author) {
+            $author->status = $author->status === 'active' ? 'inactive' : 'active';
+            $author->save();
+            $this->loadAuthors();
+        }
+    }
+
+    public function create()
+    {
+        $this->resetForm();
+        $this->editMode = false;
+        $this->showModal = true;
+    }
+
+  public function saveAuthor()
+{
+    $validated = $this->validateData();
+
+    $imageUrl = null;
+    if ($this->profile_photo && $this->profile_photo->isValid()) {
+        $upload = \App\Helpers\ImageKitHelper::uploadImage($this->profile_photo, 'authors');
+
+        if ($upload && isset($upload['url'])) {
+            $imageUrl = $upload['url'];
+        }
+    }
+
+  
+    $validated['profile_photo'] = $imageUrl;
+    $validated['genre'] = json_encode($validated['genre']);
+
+    Author::create($validated);
+
+    session()->flash('success', 'Author added successfully!');
+    $this->resetForm();
+    $this->showModal = false;
+    $this->loadAuthors();
+}
+
+
+    public function edit($id)
+    {
+        $author = Author::findOrFail($id);
+
+        $this->editAuthorId = $author->id;
+        $this->name = $author->name;
+        $this->bio = $author->bio;
+        $this->dob = $author->dob;
+        $this->genre = is_array($author->genre) ? $author->genre : json_decode($author->genre, true);
+        $this->education = $author->education;
+        $this->language = $author->language;
+        $this->status = $author->status;
+        $this->existing_photo = $author->profile_photo;
+
+        $this->editMode = true;
+        $this->showModal = true;
+    }
+
+    public function updateAuthor()
+    {
+        $validated = $this->validateData();
+        $author = Author::findOrFail($this->editAuthorId);
+
+        if ($this->profile_photo) {
+            $upload = \App\Helpers\ImageKitHelper::uploadImage($this->profile_photo, '/authors');
+            if ($upload && isset($upload['url'])) {
+                $validated['profile_photo'] = $upload['url'];
+            }
+        } else {
+            $validated['profile_photo'] = $this->existing_photo;
+        }
+
+        $validated['genre'] = json_encode($validated['genre']);
+
+        $author->update($validated);
+
+        $this->resetForm();
+        $this->showModal = false;
         $this->loadAuthors();
+
+        session()->flash('success', 'Author updated successfully!');
+    }
+
+    private function validateData()
+    {
+        return $this->validate([
+            'name' => 'required|min:3|max:255',
+            'bio' => 'nullable|max:1000',
+            'profile_photo' => 'nullable|image|max:2048',
+            'dob' => 'nullable|date|before:today',
+            'genre' => 'required|array|min:1',
+            'education' => 'nullable|string|max:255',
+            'language' => 'nullable|string|max:255',
+            'status' => 'required|in:active,inactive',
+        ]);
     }
 
     public function delete($id)
     {
-        $author = Author::findOrFail($id);
-        $author->delete();
-
-        $this->loadAuthors();
-        session()->flash('success', 'Author deleted successfully!');
+        $author = Author::find($id);
+        if ($author) {
+            $author->delete();
+            $this->loadAuthors();
+            session()->flash('success', 'Author deleted successfully!');
+        }
     }
-    public function toggleStatus($id)
+
+    public function resetForm()
     {
-        $author = Author::findOrFail($id);
-
-        // Toggle between 'active' and 'inactive' enum values
-        $newStatus = $author->status === 'active' ? 'inactive' : 'active';
-        $author->update(['status' => $newStatus]);
-
-        $this->dispatch('notify', message: 'Status updated successfully.');
+        $this->reset(['editAuthorId', 'name', 'bio', 'profile_photo', 'existing_photo', 'dob', 'genre', 'education', 'language', 'status']);
     }
+
+    public function getGenreOptionsProperty()
+    {
+        return Category::where('status', true)->pluck('name')->toArray();
+    }
+
     public function render()
     {
-        return view('livewire.admin.author.index');
+        return view('livewire.admin.author.index', [
+            'genreOptions' => $this->genreOptions,
+        ]);
     }
 }
