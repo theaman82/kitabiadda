@@ -13,6 +13,7 @@ use App\Livewire\Admin\Order\ManageOrder;
 use App\Livewire\Admin\Order\ViewOrder;
 use App\Livewire\Admin\Payment\ManagePayment;
 use App\Livewire\Admin\Payment\ViewPayment;
+use App\Livewire\Admin\Publisers\Manage;
 use App\Livewire\Admin\SellBook\EditSellerBook;
 use App\Livewire\Admin\SellBook\ManageSellerBook;
 use App\Livewire\Admin\SellBook\ViewSellerBook;
@@ -56,6 +57,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/edit-book/{slug}', EditSellerBook::class)->name('edit-book');
         Route::get('/manage-all-books', ManageAllBooks::class)->name('manage-all-books');
         Route::get('view-order/invoice/{id}', OrderInvoice::class)->name('order-invoice');
+        Route::get('publishers', Manage::class)->name('manage-publishers');
         
     });
 });
