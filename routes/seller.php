@@ -6,7 +6,9 @@ use App\Livewire\Seller\Dashboard;
 use App\Livewire\Seller\Edit;
 use App\Livewire\Seller\Order\ManageOrder;
 use App\Livewire\Seller\Order\OrderManage;
+use App\Livewire\Seller\Order\ViewOrderDeatils;
 use App\Livewire\Seller\Payment\ManagePayment;
+use App\Livewire\Seller\Payment\ViewPaymentDeatils;
 use App\Livewire\Seller\ProfilePage;
 use App\Livewire\Seller\SalesList;
 use App\Livewire\Seller\ViewBook;
@@ -20,6 +22,8 @@ Route::get('/', Dashboard::class)->name('dashboard');
  Route::get('books/edit/{slug}',Edit::class)->name('books.edit');
  Route::get('books/delete/{slug}',BookList::class)->name('books.delete');
  Route::get('/order-manage',OrderManage::class)->name('order.manage');
+ Route::get('/order-manage/view{id}',ViewOrderDeatils::class)->name('view.order');
  Route::get('manage-payment',ManagePayment::class)->name('manage.payment');
+ Route::get('manage-payment/view/{id}',ViewPaymentDeatils::class)->name('view.payment');
  Route::get('/profile-page',ProfilePage::class)->name('profile');
 

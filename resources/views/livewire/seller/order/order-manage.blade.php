@@ -217,6 +217,9 @@
                                 </div>
                             </div>
                         </td>
+                        <td class="px-2 py-4 whitespace-nowrap text-sm font-medium">
+                           <a wire:navigate href="{{ route('seller.view.order',$order->id) }}" class="text-blue-600 border border-gray-400 p-1 rounded-md">View</a>
+                        </td>
                     </tr>
                     @empty
                     <tr>

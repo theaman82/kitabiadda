@@ -131,7 +131,8 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Method</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -183,8 +184,11 @@
                                 {{ ucfirst($payment->payment_status) }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td class="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {{ $payment->created_at->format('M j, Y g:i A') }}
+                        </td>
+                           <td class="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <a wire:navigate href="{{ route('seller.view.payment',$payment->id) }}" class="text-blue-600 font-semibold">View</a>
                         </td>
                     </tr>
                     @empty
