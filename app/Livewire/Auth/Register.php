@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +14,7 @@ class Register extends Component
 {
     public $name = '';
     public $email, $password, $password_confirmation;
+    public $contact , $status = false;
     public $isLoading = false;
 
     protected $rules = [
@@ -31,6 +33,11 @@ class Register extends Component
                 'name' => $this->name,
                 'email' => $this->email,
                 'password' => Hash::make($this->password),
+            ]);
+            $seller = Seller::create([
+                'user_id' => $user->id,
+                'contact' => $this->contact,
+                'status' => $this->status
             ]);
 
             // generate jwt token
