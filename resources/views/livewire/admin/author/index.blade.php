@@ -1,247 +1,160 @@
-<div class="min-h-screen bg-gray-50 py-8 px-4">
+{{-- resources/views/livewire/admin/author/index.blade.php --}}
+
+<div class="min-h-screen bg-gray-50 py-6 px-4 sm:py-8 sm:px-6">
     <div class="max-w-7xl mx-auto">
 
-        <!-- Header -->
-        <div class="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <h1 class="text-3xl font-medium text-gray-900">Authors Management</h1>
+        <!-- Success Message -->
+        @if (session()->has('success'))
+            <div class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4 text-green-700 flex items-center gap-2 text-sm sm:text-base">
+                <i class="fa-solid fa-check-circle"></i>
+                {{ session('success') }}
+            </div>
+        @endif
 
-            <div class="flex items-center space-x-2">
+        <!-- Header -->
+        <div class="mb-6 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h1 class="text-2xl sm:text-3xl font-medium text-gray-900">Authors Management</h1>
+
+            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <!-- Search -->
                 <input type="text" wire:model.live="search"
                     placeholder="Search authors..."
-                    class="w-64 pl-3 pr-4 py-2 border rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                    class="w-full sm:w-64 pl-3 pr-4 py-2 text-sm border rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
 
+                <!-- Status Filter -->
                 <select wire:model.live="statusFilter"
-                    class="w-40 px-3 py-2 border rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                    class="w-full sm:w-40 px-3 py-2 text-sm border rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
                     <option value="">All Status</option>
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                 </select>
 
+                <!-- Add Button -->
                 <button wire:click="create"
-                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg">
-                    <i class="fa-solid fa-user-plus mr-2"></i>Add Author
+                    class="w-full sm:w-auto bg-gray-600 hover:bg-gray-700 text-white font-semibold px-4 py-2 rounded-lg text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span class="hidden sm:inline">Add Author</span>
+                    <span class="sm:hidden">Add</span>
                 </button>
             </div>
         </div>
 
-        <!-- Author Table -->
+        <!-- Author Table - Responsive Wrapper -->
         <div class="bg-white shadow-md rounded-lg overflow-hidden">
-            <table class="min-w-full table-auto border-collapse">
-                <thead class="bg-gray-100 border-b">
-                    <tr class="text-left text-gray-700">
-                        <th class="px-6 py-3">#</th>
-                        <th class="px-6 py-3">Photo</th>
-                        <th class="px-6 py-3">Name</th>
-                        <th class="px-6 py-3">Language</th>
-                        <th class="px-6 py-3">Genres</th>
-                        <th class="px-6 py-3">Status</th>
-                        <th class="px-6 py-3">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($authors as $index => $author)
-                        <tr class="border-b hover:bg-gray-50">
-                            <td class="px-6 py-3 text-gray-700">{{ $index + 1 }}</td>
-                            <td class="px-6 py-3">
-                                @if ($author->profile_photo)
-                                    <img src="{{ $author->profile_photo }}" 
-                                        class="w-12 h-12 rounded-full object-cover border">
-                                @else
-                                    <img src="https://ui-avatars.com/api/?name={{ urlencode($author->name) }}&background=random"
-                                        class="w-12 h-12 rounded-full border">
-                                @endif
-                            </td>
-                            <td class="px-6 py-3 font-medium text-gray-900">{{ $author->name }}</td>
-                            <td class="px-6 py-3 text-gray-700">{{ $author->language ?? '-' }}</td>
-                            <td class="px-6 py-3 text-gray-700">
-                                @if(is_array($author->genre))
-                                    {{ implode(', ', $author->genre) }}
-                                @else
-                                    {{ $author->genre }}
-                                @endif
-                            </td>
-                           <td class="px-6 py-3">
-                                <button 
-                                    wire:click="toggleStatus({{ $author->id }})"
-                                    class="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold transition-all duration-200
-                                        {{ $author->status === 'active' 
-                                            ? 'bg-green-100 text-green-700 hover:bg-green-200' 
-                                            : 'bg-red-100 text-red-700 hover:bg-red-200' }}"
-                                    title="Click to toggle status">
-                                    <i class="fa-solid {{ $author->status === 'active' ? 'fa-toggle-on text-green-600' : 'fa-toggle-off text-red-600' }} text-lg"></i>
-                                    {{ ucfirst($author->status) }}
-                                </button>
-                            </td>
-
-                           <td class="px-6 py-3">
-                                <div class="flex items-center gap-3">
-
-                                    <!-- View Button -->
-                                    <button 
-                                        wire:click="viewAuthor({{ $author->id }})"
-                                        class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-800 transition-all duration-200"
-                                        title="View Author"
-                                    >
-                                        <i class="fa-solid fa-eye text-sm"></i>
-                                    </button>
-
-                                    <!-- Delete Button -->
-                                    <button 
-                                        wire:click="confirmDelete({{ $author->id }})"
-                                        class="flex items-center justify-center w-8 h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-800 transition-all duration-200"
-                                        title="Delete Author"
-                                    >
-                                        <i class="fa-solid fa-trash text-sm"></i>
-                                    </button>
-
-                                </div>
-
-
+            <div class="overflow-x-auto">
+                <table class="min-w-full table-auto border-collapse">
+                    <thead class="bg-gray-100 border-b">
+                        <tr class="text-left text-gray-700 text-xs sm:text-sm">
+                            <th class="px-3 sm:px-6 py-3">#</th>
+                            <th class="px-3 sm:px-6 py-3">Photo</th>
+                            <th class="px-3 sm:px-6 py-3">Name</th>
+                            <th class="px-3 sm:px-6 py-3 hidden sm:table-cell">Language</th>
+                            <th class="px-3 sm:px-6 py-3 hidden lg:table-cell">Genres</th>
+                            <th class="px-3 sm:px-6 py-3">Status</th>
+                            <th class="px-3 sm:px-6 py-3">Action</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-6 py-4 text-center text-gray-500">No authors found.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @forelse ($authors as $index => $author)
+                            <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors text-xs sm:text-sm">
+                                <!-- # -->
+                                <td class="px-3 sm:px-6 py-3 text-gray-700">{{ $loop->iteration }}</td>
+
+                                <!-- Photo -->
+                                <td class="px-3 sm:px-6 py-3">
+                                    @if ($author->profile_photo)
+                                        <img src="{{ $author->profile_photo }}" 
+                                            class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border">
+                                    @else
+                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($author->name) }}&background=random"
+                                            class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border">
+                                    @endif
+                                </td>
+
+                                <!-- Name -->
+                                <td class="px-3 sm:px-6 py-3 font-medium text-gray-900 max-w-32 sm:max-w-none truncate">
+                                    {{ $author->name }}
+                                </td>
+
+                                <!-- Language (Hidden on mobile) -->
+                                <td class="px-3 sm:px-6 py-3 text-gray-700 hidden sm:table-cell">
+                                    {{ $author->language ?? '-' }}
+                                </td>
+
+                                <!-- Genres (Hidden on <lg) -->
+                                <td class="px-3 sm:px-6 py-3 text-gray-700 hidden lg:table-cell">
+                                    @php
+                                        $genres = is_array($author->genre) ? $author->genre : json_decode($author->genre, true);
+                                    @endphp
+                                    <span class="truncate block max-w-40">
+                                        {{ is_array($genres) ? implode(', ', $genres) : $genres }}
+                                    </span>
+                                </td>
+
+                                <!-- Status -->
+                                <td class="px-3 sm:px-6 py-3 text-center">
+                                    <button 
+                                        wire:click="toggleStatus({{ $author->id }})"
+                                        class="flex items-center gap-1 sm:gap-2 focus:outline-none mx-auto"
+                                        title="Toggle status">
+                                        <div class="relative w-9 h-4 sm:w-10 sm:h-5 rounded-full transition-colors duration-300
+                                            {{ $author->status === 'active' ? 'bg-green-500' : 'bg-gray-300' }}">
+                                            <div class="absolute top-0.5 left-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-white rounded-full transition-transform duration-300
+                                                {{ $author->status === 'active' ? 'translate-x-4 sm:translate-x-5' : '' }}">
+                                            </div>
+                                        </div>
+                                        <span class="text-xs sm:text-sm {{ $author->status === 'active' ? 'text-green-600' : 'text-gray-500' }} font-medium">
+                                            {{ ucfirst($author->status) }}
+                                        </span>
+                                    </button>
+                                </td>
+
+                                <!-- Action -->
+                                <td class="px-3 sm:px-6 py-3">
+                                    <div class="flex items-center gap-2">
+                                        <button 
+                                            wire:click="viewAuthor({{ $author->id }})"
+                                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-800 transition flex items-center justify-center"
+                                            title="View">
+                                            <i class="fa-solid fa-eye text-xs"></i>
+                                        </button>
+
+                                        <button 
+                                            wire:click="confirmDelete({{ $author->id }})"
+                                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-800 transition flex items-center justify-center"
+                                            title="Delete">
+                                            <i class="fa-solid fa-trash text-xs"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Mobile-only: Extra Info Row -->
+                            <tr class="sm:hidden border-b border-gray-200 bg-gray-50 text-xs">
+                                <td colspan="7" class="px-3 py-2">
+                                    <div class="flex justify-between text-gray-600">
+                                        <span>Lang: {{ $author->language ?? '-' }}</span>
+                                        <span class="truncate max-w-40">
+                                            {{ is_array($genres ?? []) ? implode(', ', $genres) : ($genres ?? '-') }}
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                                    <i class="fa-solid fa-inbox text-2xl mb-2 block"></i>
+                                    No authors found.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <!-- Success Message -->
-        @if (session()->has('success'))
-            <div class="mt-4 bg-green-50 border border-green-200 rounded-lg p-4 text-green-700">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <!-- Add/Edit/View Author Modal -->
-        @if ($showModal)
-            <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl p-6 relative">
-                    <button wire:click="$set('showModal', false)"
-                        class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
-                        <i class="fa-solid fa-xmark text-lg"></i>
-                    </button>
-
-                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">
-                        @if($viewMode)
-                            View Author
-                        @elseif($editMode)
-                            Edit Author
-                        @else
-                            Add New Author
-                        @endif
-                    </h2>
-
-                    <form wire:submit.prevent="{{ $editMode ? 'updateAuthor' : 'saveAuthor' }}" class="space-y-4">
-                        <!-- All input fields same, just disabled if viewMode -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700">Name</label>
-                            <input type="text" wire:model="name"
-                                class="w-full border rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500"
-                                @if($viewMode) disabled @endif>
-                            @error('name') <p class="text-red-600 text-sm">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700">Bio</label>
-                            <textarea wire:model="bio"
-                                class="w-full border rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500"
-                                @if($viewMode) disabled @endif></textarea>
-                            @error('bio') <p class="text-red-600 text-sm">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Date of Birth</label>
-                                <input type="date" wire:model="dob"
-                                    class="w-full border rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500"
-                                    @if($viewMode) disabled @endif>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Language</label>
-                                <input type="text" wire:model="language"
-                                    class="w-full border rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500"
-                                    @if($viewMode) disabled @endif>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700">Genre</label>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach ($genreOptions as $genreOption)
-                                    <label class="flex items-center gap-1 text-sm">
-                                        <input type="checkbox" wire:model="genre" value="{{ $genreOption }}"
-                                            @if($viewMode) disabled @endif>
-                                        {{ $genreOption }}
-                                    </label>
-                                @endforeach
-                            </div>
-                            @error('genre') <p class="text-red-600 text-sm">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Education</label>
-                                <input type="text" wire:model="education"
-                                    class="w-full border rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500"
-                                    @if($viewMode) disabled @endif>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Status</label>
-                                <select wire:model="status"
-                                    class="w-full border rounded-lg px-3 py-2 focus:ring-1 focus:ring-blue-500"
-                                    @if($viewMode) disabled @endif>
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700">Profile Photo</label>
-                            <input type="file" wire:model="profile_photo"
-                                class="w-full border rounded-lg px-3 py-2"
-                                @if($viewMode) disabled @endif>
-
-                            @if ($profile_photo)
-                                <img src="{{ $profile_photo->temporaryUrl() }}"
-                                    class="mt-2 w-20 h-20 rounded-full object-cover border">
-                            @elseif($existing_photo)
-                                <img src="{{ $existing_photo }}"
-                                    class="mt-2 w-20 h-20 rounded-full object-cover border">
-                            @endif
-                        </div>
-
-                        <div class="flex justify-between mt-6">
-                            <button type="button" wire:click="$set('showModal', false)"
-                                class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300">Close</button>
-
-                            <div>
-                                @if($viewMode)
-                                    <button type="button" wire:click="enableEdit"
-                                        class="px-4 py-2 rounded-lg bg-yellow-500 text-white hover:bg-yellow-600">
-                                        Edit
-                                    </button>
-                                @else
-                                    <button type="submit"
-                                        class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-70"
-                                        wire:loading.attr="disabled"
-                                        wire:target="profile_photo, saveAuthor, updateAuthor">
-                                        <span wire:loading.remove wire:target="profile_photo, saveAuthor, updateAuthor">
-                                            {{ $editMode ? 'Update' : 'Save' }}
-                                        </span>
-                                        <span wire:loading wire:target="profile_photo, saveAuthor, updateAuthor">
-                                            <i class="fa-solid fa-spinner fa-spin mr-2"></i> Uploading...
-                                        </span>
-                                    </button>
-                                @endif
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        @endif
+        <!-- Include Modal -->
+        @include('livewire.admin.author.author-modal')
 
     </div>
 </div>
