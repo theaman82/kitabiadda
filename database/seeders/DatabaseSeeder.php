@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
         ]);
         $this->call(UserSeeder::class);
+        $this->call(sellerSeeder::class);
         $this->call(publisher::class);
         $this->call(BookSeeder::class);
         $this->call(CuponSeeder::class);

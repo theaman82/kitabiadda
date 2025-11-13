@@ -154,7 +154,7 @@
                                 d="M4.75 4.75h14.5v14.5H4.75V4.75zM8.25 8.25h7.5m-7.5 3h7.5m-7.5 3h4.5" />
                         </svg>
                     </div>
-                    <span class="font-medium text-sm">Seller Books</span>
+                    <span class="font-medium text-sm">Manage Seller</span>
                 </a>
 
                 <!-- Manage All Books -->

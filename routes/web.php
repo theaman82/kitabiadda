@@ -52,7 +52,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/view-payments/{id}', ViewPayment::class)->name('view-payments');
         Route::get('/manage-seller-books', ManageSellerBook::class)->name('manage-seller-books');
         Route::get('/manage-roles', ManageRoles::class)->name('manage-roles');
-        Route::get('/view-book/{slug}', ViewSellerBook::class)->name('view-book');
+        Route::get('/view-seller/{id}', ViewSellerBook::class)->name('view-seller');
         Route::get('/edit-book/{slug}', EditSellerBook::class)->name('edit-book');
         Route::get('/manage-all-books', ManageAllBooks::class)->name('manage-all-books');
         Route::get('view-order/invoice/{id}', OrderInvoice::class)->name('order-invoice');
