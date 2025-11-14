@@ -9,6 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Book_images extends Model
 {
+    protected $guarded = [];
+
+    public function book()
+{
+    return $this->belongsTo(Book::class, 'book_id');
+}
+
    protected $fillable = [
         'book_id',
         'image_path',

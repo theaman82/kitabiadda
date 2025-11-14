@@ -59,28 +59,27 @@ class Book extends Model
         return $this->belongsTo(Publisher::class);
     }
 
-    // Book has many order items
-    public function orderItems(): HasMany
-    {
-        return $this->hasMany(OrderItem::class);
-    }
+    // public function author()
+    // {
+    //     return $this->belongsTo(Author::class);
+    // }
 
-    // Book has many images
-    public function images(): HasMany
-    {
-        return $this->hasMany(Book_images::class);
-    }
+    public function publisher()
+{
+    return $this->belongsTo(Publisher::class);
+}
 
-    // Book has one primary image
-  public function primaryImage(): HasOne
-    {
-        return $this->hasOne(Book_images::class)->where('is_primary', true);
-    }
+public function category(){
+    return $this->belongsTo(Category::class,'category_id');
+}
 
-    // 🔹 Casts
-    protected $casts = [
-        'price' => 'decimal:2',
-        'mrp' => 'decimal:2',
-        'quantity' => 'integer',
-    ];
+public function images(){
+    return $this->belongsTo(Book_images::class,'book_id');
+}
+
+public function primaryImage()
+{
+    return $this->hasOne(Book_images::class, 'book_id')->where('is_primary', true);
+}
+
 }
