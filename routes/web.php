@@ -60,7 +60,7 @@ Route::middleware(['auth', 'admin',])->group(function () {
         Route::get('/manage-publishers', ManagePublisher::class)->name('manage-publishers');
         
     });
-});
+ });
 
 Route::middleware(['auth', 'seller'])->group(function () {
     Route::name("seller.")->prefix("seller")->group(function () {
