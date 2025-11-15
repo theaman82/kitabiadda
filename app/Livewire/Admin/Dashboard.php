@@ -37,19 +37,25 @@ class Dashboard extends Component
             ->get();
         $this->stockAlerts = Book::all();
 
-        $this->topSellingBooks = Cache::remember('top_selling_books', 60, function () {
-            return Book::select(
-                'books.*',
-                'authors.name as author_name'
-            )
-                ->join('order_items', 'books.id', '=', 'order_items.book_id')
-                ->leftJoin('authors', 'books.author_id', '=', 'authors.id')
-                ->selectRaw('SUM(order_items.quantity) as total_sold')
-                ->groupBy('books.id', 'authors.name')
-                ->orderByDesc('total_sold')
-                ->take(4)
-                ->get();
-        });
+       $this->topSellingBooks = Cache::remember('top_selling_books', 60, function () {
+    return Book::query()
+        ->select(
+            'books.*',
+            \DB::raw('STRING_AGG(authors.name, \', \') AS author_names'),
+            \DB::raw('SUM(order_items.quantity) AS total_sold')
+        )
+        ->join('order_items', 'books.id', '=', 'order_items.book_id')
+
+        // Correct many-to-many join
+        ->leftJoin('book_authors', 'books.id', '=', 'book_authors.book_id')
+        ->leftJoin('authors', 'book_authors.author_id', '=', 'authors.id')
+
+        ->groupBy('books.id')
+        ->orderByDesc('total_sold')
+        ->limit(4)
+        ->get();
+});
+
 
     }
 
