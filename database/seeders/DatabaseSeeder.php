@@ -14,25 +14,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-         $this->call(AuthorsTableSeeder::class);
+        
         $this->call([
+            UserSeeder::class,
             CategorySeeder::class,
+            publisher::class,
+            AuthorsTableSeeder::class,
+            BookSeeder::class,
+            BookVarientSeeder::class,
+            AdressSeeder::class,
+            CuponSeeder::class,
+            OrderSeeder::class,
+            OrderItemSeeder::class,
+            PaymentSeeder::class,
+            PermissionSeeder::class
         ]);
-        $this->call(UserSeeder::class);
-        $this->call(publisher::class);
-        $this->call(BookSeeder::class);
-        $this->call(CuponSeeder::class);
-        $this->call(AdressSeeder::class);
-        $this->call(OrderSeeder::class);
-        $this->call(OrderItemSeeder::class);
-        $this->call(PaymentSeeder::class);
-        $this->call(PermissionSeeder::class);
     }
 
 

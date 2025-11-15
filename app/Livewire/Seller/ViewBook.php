@@ -5,38 +5,46 @@ namespace App\Livewire\Seller;
 use App\Helpers\ImageKitHelper;
 use App\Models\Book;
 use App\Models\Book_images;
-use App\Models\BookImage; // ← Use consistent model
 use App\Models\Author;
 use App\Models\Publisher;
 use App\Models\Category;
+use App\Models\BookVariant;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+#[Layout('components.layouts.seller')]
 
 class ViewBook extends Component
 {
     use WithFileUploads;
 
-    #[Layout('components.layouts.seller')]
-
     public Book $book;
-
     public $editing = false;
 
-    // ---------- Editable fields ----------
-    public $title, $isbn, $sku, $edition;
-    public $authorName, $publisherName;
-    public $mrp, $price, $quantity, $lowStockAlert = 5;
+    // Editable fields
+    public $title, $isbn, $edition;
+    public $publisherName;
     public $selectedCategoryId;
-    public $language, $condition;
-    public $total_pages, $height, $width, $weight, $format = 'Paperback';
+    public $language;
+    public $total_pages, $height, $width, $weight;
     public $description;
+    
+    // Multiple authors
+    public $author_ids = [];
+    public $selectedAuthors = [];
+    public $authorSearch = '';
+    public $searchResults = [];
 
-    // ---------- File uploads ----------
-    public $newCover;      // Only for replacing cover
-    public $newImages = []; // Only for adding extra images
+    // File uploads
+    public $newCover;
+    public $newImages = [];
+    
+    // Variants
+    public $variants = [];
+    public $showVariantModal = false;
+    public $editingVariant = null;
 
-    // ---------- Helpers ----------
+    // Helpers
     public $coverUrl;
     public $categories = [];
 
@@ -49,44 +57,51 @@ class ViewBook extends Component
     private function loadBook($slug)
     {
         $this->book = Book::with([
-            'author', 'publisher', 'category', 'images', 'primaryImage'
+            'authors', 'publisher', 'category', 'images', 'primaryImage', 'variants'
         ])->where('slug', $slug)->firstOrFail();
 
         $this->syncFromBook();
         $this->refreshCoverUrl();
+        $this->loadVariants();
     }
 
     private function syncFromBook()
     {
         $this->title          = $this->book->title;
         $this->isbn           = $this->book->isbn;
-        $this->sku            = $this->book->sku;
         $this->edition        = $this->book->edition;
-
-        $this->authorName     = $this->book->author?->name;
         $this->publisherName  = $this->book->publisher?->name;
-
-        $this->mrp            = $this->book->mrp;
-        $this->price          = $this->book->price;
-        $this->quantity       = $this->book->quantity;
-        $this->lowStockAlert  = $this->book->low_stock_threshold ?? 5;
-
         $this->selectedCategoryId = $this->book->category?->id;
         $this->language       = $this->book->language;
-        $this->condition      = $this->book->condition;
-
         $this->total_pages    = $this->book->total_pages;
         $this->height         = $this->book->height;
         $this->width          = $this->book->width;
         $this->weight         = $this->book->weight;
-        $this->format         = $this->book->format ?? 'Paperback';
-
         $this->description    = $this->book->description;
+        
+        // Multiple authors
+        $this->author_ids = $this->book->authors->pluck('id')->toArray();
+        $this->selectedAuthors = $this->book->authors->pluck('name', 'id')->toArray();
     }
 
     private function loadCategories()
     {
         $this->categories = Category::orderBy('name')->get();
+    }
+
+    private function loadVariants()
+    {
+        $this->variants = $this->book->variants->map(function($variant) {
+            return [
+                'id' => $variant->id,
+                'condition' => $variant->condition,
+                'price' => $variant->price,
+                'mrp' => $variant->mrp,
+                'quantity' => $variant->quantity,
+                'sku' => $variant->sku,
+                'status' => $variant->status
+            ];
+        })->toArray();
     }
 
     private function refreshCoverUrl()
@@ -96,9 +111,42 @@ class ViewBook extends Component
             : ($this->book->primaryImage?->image_path ?? asset('images/no-image.png'));
     }
 
-    // -----------------------------------------------------------------
+    // Author search functionality
+    public function updatedAuthorSearch($value)
+    {
+        if (strlen($value) > 2) {
+            $this->searchResults = Author::where('name', 'like', '%' . $value . '%')
+                ->where('status', 'active')
+                ->limit(10)
+                ->get();
+        } else {
+            $this->searchResults = [];
+        }
+    }
+
+    public function addAuthor($authorId)
+    {
+        $author = Author::find($authorId);
+        
+        if ($author && !in_array($authorId, $this->author_ids)) {
+            $this->author_ids[] = $authorId;
+            $this->selectedAuthors[$authorId] = $author->name;
+        }
+        
+        $this->authorSearch = '';
+        $this->searchResults = [];
+    }
+
+    public function removeAuthor($authorId)
+    {
+        if (($key = array_search($authorId, $this->author_ids)) !== false) {
+            unset($this->author_ids[$key]);
+            unset($this->selectedAuthors[$authorId]);
+        }
+        $this->author_ids = array_values($this->author_ids);
+    }
+
     // Edit Mode
-    // -----------------------------------------------------------------
     public function startEditing()
     {
         $this->editing = true;
@@ -110,159 +158,156 @@ class ViewBook extends Component
         $this->editing = false;
         $this->reset('newCover', 'newImages');
         $this->loadBook($this->book->slug);
-        $this->loadCategories();
     }
 
     public function save()
     {
         $this->validate([
             'title'               => 'required|string|max:255',
-            'isbn'                => 'nullable|string|max:20',
-            'mrp'                 => 'required|numeric|min:0',
-            'price'               => 'required|numeric|min:0|lte:mrp',
-            'quantity'            => 'required|integer|min:0',
-            'selectedCategoryId'  => 'nullable|exists:categories,id',
+            'isbn'                => 'nullable|string|max:20|unique:books,isbn,' . $this->book->id,
+            'author_ids'          => 'required|array|min:1',
+            'author_ids.*'        => 'exists:authors,id',
+            'selectedCategoryId'  => 'required|exists:categories,id',
             'newCover'            => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'newImages.*'         => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
         ]);
 
-        // ---- 1. Update main book record ----
+        // Update main book record
         $this->book->update([
             'title'               => $this->title,
             'isbn'                => $this->isbn,
-            'sku'                 => $this->sku,
             'edition'             => $this->edition,
-            'mrp'                 => $this->mrp,
-            'price'               => $this->price,
-            'quantity'            => $this->quantity,
-            'low_stock_threshold'=> $this->lowStockAlert,
             'language'            => $this->language,
-            'condition'           => $this->condition,
             'total_pages'         => $this->total_pages,
             'height'              => $this->height,
             'width'               => $this->width,
             'weight'              => $this->weight,
-            'format'              => $this->format,
             'description'         => $this->description,
+            'category_id'         => $this->selectedCategoryId,
         ]);
 
-        // ---- 2. Author (find-or-create) ----
-        if ($this->authorName) {
-            $author = Author::firstOrCreate(['name' => trim($this->authorName)]);
-            $this->book->author()->associate($author);
-        }
+        // Update authors
+        $this->book->authors()->sync($this->author_ids);
 
-        // ---- 3. Publisher (find-or-create) ----
+        // Update publisher
         if ($this->publisherName) {
-            $pub = Publisher::firstOrCreate(['name' => trim($this->publisherName)]);
-            $this->book->publisher()->associate($pub);
-        }
-
-        // ---- 4. Category (link by ID) ----
-        if ($this->selectedCategoryId) {
-            $this->book->category()->associate($this->selectedCategoryId);
+            $publisher = Publisher::firstOrCreate(['name' => trim($this->publisherName)]);
+            $this->book->publisher()->associate($publisher);
         } else {
-            $this->book->category()->dissociate();
+            $this->book->publisher()->dissociate();
         }
 
         $this->book->save();
 
-        // -----------------------------------------------------------------
-        // 5. REPLACE COVER IMAGE (only if newCover is uploaded)
-        // -----------------------------------------------------------------
+        // Handle cover image
         if ($this->newCover) {
-            // Delete old cover from ImageKit
-            if ($this->book->primaryImage) {
-                ImageKitHelper::deleteImage($this->book->primaryImage->image_file_id);
-                $this->book->primaryImage->delete();
-            }
-
-            // Upload new cover
-            $upload = ImageKitHelper::uploadImage($this->newCover, 'Kitabiadda/books/');
-            if (!$upload) {
-                $this->addError('newCover', 'Failed to upload cover image.');
-                return;
-            }
-
-            // Insert as **first image** → becomes primary
-            $this->book->images()->create([
-                'image_path'     => $upload['url'],
-                'image_file_id'  => $upload['fileId'],
-                'is_primary'     => true,
-            ]);
+            $this->updateCoverImage();
         }
 
-        // -----------------------------------------------------------------
-        // 6. ADD EXTRA IMAGES (only if newImages are uploaded)
-        // -----------------------------------------------------------------
+        // Handle additional images
         if ($this->newImages) {
-            foreach ($this->newImages as $img) {
-                $upload = ImageKitHelper::uploadImage($img, 'Kitabiadda/books/');
-                if (!$upload) {
-                    $this->addError('newImages', 'Failed to upload one of the images.');
-                    continue;
-                }
-
-                $this->book->images()->create([
-                    'image_path'     => $upload['url'],
-                    'image_file_id'  => $upload['fileId'],
-                    'is_primary'     => false,
-                ]);
-            }
+            $this->addAdditionalImages();
         }
-
-        // -----------------------------------------------------------------
-        // 7. ENSURE FIRST IMAGE IS PRIMARY
-        // -----------------------------------------------------------------
-        $this->ensureFirstImageIsPrimary();
 
         $this->editing = false;
         $this->reset('newCover', 'newImages');
-        $this->book->load('images', 'primaryImage');
+        $this->book->refresh();
         $this->refreshCoverUrl();
 
         session()->flash('message', 'Book updated successfully.');
     }
 
-    /**
-     * Always make the **first image** (by ID) the primary one.
-     */
-    private function ensureFirstImageIsPrimary()
+    private function updateCoverImage()
     {
-        $firstImage = $this->book->images()->orderBy('id', 'asc')->first();
+        // Delete old primary image
+        $oldPrimary = $this->book->images()->where('is_primary', true)->first();
+        if ($oldPrimary) {
+            ImageKitHelper::deleteImage($oldPrimary->image_file_id);
+            $oldPrimary->delete();
+        }
 
-        if ($firstImage) {
-            $this->book->images()->update(['is_primary' => false]);
-            $firstImage->update(['is_primary' => true]);
-            $this->book->load('primaryImage');
+        // Upload new cover
+        $upload = ImageKitHelper::uploadImage($this->newCover, 'Kitabiadda/books/');
+        if ($upload) {
+            Book_images::create([
+                'book_id'       => $this->book->id,
+                'image_path'    => $upload['url'],
+                'image_file_id' => $upload['fileId'],
+                'is_primary'    => true,
+            ]);
         }
     }
 
-    // -----------------------------------------------------------------
-    // Remove any image (extra or cover)
-    // -----------------------------------------------------------------
+    private function addAdditionalImages()
+    {
+        foreach ($this->newImages as $image) {
+            $upload = ImageKitHelper::uploadImage($image, 'Kitabiadda/books/');
+            if ($upload) {
+                Book_images::create([
+                    'book_id'       => $this->book->id,
+                    'image_path'    => $upload['url'],
+                    'image_file_id' => $upload['fileId'],
+                    'is_primary'    => false,
+                ]);
+            }
+        }
+    }
+
     public function removeImage($id)
     {
-        $img = Book_images::findOrFail($id);
-
-        // Delete from ImageKit
-        if ($img->image_file_id) {
-            ImageKitHelper::deleteImage($img->image_file_id);
+        $image = Book_images::findOrFail($id);
+        
+        if ($image->image_file_id) {
+            ImageKitHelper::deleteImage($image->image_file_id);
         }
-
-        // Delete from DB
-        $img->delete();
-
-        // Re-assign primary if this was the primary
-        $this->ensureFirstImageIsPrimary();
-
-        $this->book->load('images', 'primaryImage');
+        
+        $image->delete();
+        $this->book->refresh();
         $this->refreshCoverUrl();
     }
 
-    // -----------------------------------------------------------------
-    // Livewire: Update cover preview
-    // -----------------------------------------------------------------
+    // Variant Management
+    public function addVariant()
+    {
+        $this->editingVariant = null;
+        $this->showVariantModal = true;
+    }
+
+    public function editVariant($index)
+    {
+        $this->editingVariant = $index;
+        $this->showVariantModal = true;
+    }
+
+    public function saveVariant($variantData)
+    {
+        if ($this->editingVariant !== null && isset($this->variants[$this->editingVariant])) {
+            // Update existing variant
+            $variant = BookVariant::find($this->variants[$this->editingVariant]['id']);
+            if ($variant) {
+                $variant->update($variantData);
+            }
+        } else {
+            // Create new variant
+            BookVariant::create(array_merge($variantData, ['book_id' => $this->book->id]));
+        }
+
+        $this->showVariantModal = false;
+        $this->editingVariant = null;
+        $this->book->refresh();
+        $this->loadVariants();
+    }
+
+    public function deleteVariant($variantId)
+    {
+        $variant = BookVariant::find($variantId);
+        if ($variant && $variant->book_id === $this->book->id) {
+            $variant->delete();
+            $this->book->refresh();
+            $this->loadVariants();
+        }
+    }
+
     public function updatedNewCover()
     {
         $this->refreshCoverUrl();

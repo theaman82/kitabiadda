@@ -7,8 +7,9 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Order;
 use App\Models\OrderItem;
-#[Layout('components.layouts.seller')]
+use App\Models\BookVariant;
 
+#[Layout('components.layouts.seller')]
 class OrderManage extends Component
 {
     use WithPagination;
@@ -40,19 +41,26 @@ class OrderManage extends Component
 
     public function updateOrderStatus($orderId, $status)
     {
+        // Get order with items that have book variants belonging to this seller
         $order = Order::where('id', $orderId)
-            ->whereHas('orderItems.book', function($query) {
+            ->whereHas('orderItems.book.bookVariants', function($query) {
                 $query->where('sold_by', auth()->id());
             })
             ->firstOrFail();
 
         $order->update(['status' => $status]);
 
-        // If order is completed, update book quantities
+        // If order is completed, update book variant quantities
         if ($status === 'completed') {
             foreach ($order->orderItems as $item) {
-                if ($item->book && $item->book->sold_by == auth()->id()) {
-                    $item->book->decrement('quantity', $item->quantity);
+                if ($item->book) {
+                    $bookVariant = BookVariant::where('book_id', $item->book_id)
+                        ->where('sold_by', auth()->id())
+                        ->first();
+                    
+                    if ($bookVariant) {
+                        $bookVariant->decrement('quantity', $item->quantity);
+                    }
                 }
             }
         }
@@ -62,10 +70,16 @@ class OrderManage extends Component
 
     public function getOrdersQuery()
     {
-        return Order::whereHas('orderItems.book', function($query) {
-                $query->where('sold_by', auth()->id());
+        return Order::whereHas('orderItems.book.bookVariants', function($query) {
+                $query->where('sold_by',auth()->id());
             })
-            ->with(['user', 'orderItems.book'])
+            ->with(['user', 'orderItems' => function($query) {
+                $query->whereHas('book.bookVariants', function($q) {
+                    $q->where('sold_by', auth()->id());
+                });
+            }, 'orderItems.book.bookVariants' => function($query) {
+                $query->where('sold_by', auth()->id());
+            }])
             ->when($this->search, function($query) {
                 $query->where(function($q) {
                     $q->where('order_number', 'like', '%' . $this->search . '%')
@@ -97,16 +111,16 @@ class OrderManage extends Component
 
     public function getOrderStatsProperty()
     {
-        $baseQuery = Order::whereHas('orderItems.book', function($query) {
+        $baseQuery = Order::whereHas('orderItems.book.bookVariants', function($query) {
             $query->where('sold_by', auth()->id());
         });
 
         return [
             'total' => $baseQuery->count(),
-            'pending' => $baseQuery->where('status', 'pending')->count(),
-            'processing' => $baseQuery->where('status', 'processing')->count(),
-            'completed' => $baseQuery->where('status', 'completed')->count(),
-            'canceled' => $baseQuery->where('status', 'canceled')->count(),
+            'pending' => (clone $baseQuery)->where('status', 'pending')->count(),
+            'processing' => (clone $baseQuery)->where('status', 'processing')->count(),
+            'completed' => (clone $baseQuery)->where('status', 'completed')->count(),
+            'canceled' => (clone $baseQuery)->where('status', 'canceled')->count(),
         ];
     }
 
