@@ -11,9 +11,14 @@
     integrity="sha512-p6O1sFZl2tA0GpTH4F8ZFiTfFgx0iHz9We5Fpr0z7bYz0pLxoPzogMknmAoBsr3yG+XDJJBO6PjXh5JwE1f5lw=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.0/dist/flowbite.min.css" rel="stylesheet" />
+
 </head>
 
 <body class="bg-gray-100">
+  <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.0/dist/flowbite.min.js"></script>
+
   <div class="flex h-screen overflow-hidden">
 
     <!-- Sidebar -->
@@ -60,27 +65,7 @@
     <div class="flex flex-col flex-1">
 
       <!-- Header -->
-      <header class="flex items-center justify-between bg-[#1B3C53] text-white px-6 py-4 shadow">
-        <div class="flex items-center gap-3">
-          <button id="toggleSidebar" class="lg:hidden text-white focus:outline-none">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <h2 class="text-lg font-semibold">Seller Panel</h2>
-        </div>
-
-        @auth
-        <div class="flex items-center gap-4">
-          <span class="font-medium">{{ auth()->user()->name }}</span>
-          <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit"
-              class="text-sm text-red-400 hover:text-red-600 transition flex items-center gap-2">
-              <i class="fa-solid fa-right-from-bracket"></i> Logout
-            </button>
-          </form>
-        </div>
-        @endauth
-      </header>
+      <livewire:seller.header/>
 
       <!-- Main Content -->
       <main class="flex-1 overflow-y-auto p-6 bg-gray-50">

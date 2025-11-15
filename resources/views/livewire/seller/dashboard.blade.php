@@ -226,6 +226,34 @@
             @endif
         </div>
     </div>
+<script>
+    const audio = document.getElementById('sound');
+    const toast = document.getElementById('toast');
+    const titleEl = document.getElementById('title');
+    const bodyEl = document.getElementById('body');
+
+    // Initialize Pusher
+    const pusher = new Pusher('733dcbae2ffc0a35d30d', { cluster: 'ap2' });
+    const channel = pusher.subscribe('seller-stock-alerts');
+
+    channel.bind('stock-restocked', function(data) {
+        titleEl.textContent = `${data.title} Restocked`;
+        bodyEl.textContent = `By ${data.admin} • Author: ${data.author}`;
+
+        toast.classList.remove('hidden');
+        toast.classList.add('animate-fade-in-up');
+
+        // Hide after 5 seconds
+        setTimeout(() => {
+            toast.classList.add('hidden');
+        }, 5000);
+
+        // Play notification sound
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+    });
+</script>
+
 </div>
 
 <!-- Alpine.js for dropdown functionality -->
