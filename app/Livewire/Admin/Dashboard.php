@@ -24,13 +24,23 @@ class Dashboard extends Component
     public $averageRevenue;
     public $topSellingBooks;
 
+    public $growthPercentage;
+
     #[Layout('components.layouts.admin')]
     public function mount()
     {
         // Total Orders
+        
         $this->totalOrders = Cache::remember('total_orders', 60, fn() => Order::count());
         $this->totalRevenue = Order::sum('total_amount');
         $this->averageRevenue = $this->totalOrders > 0 ? $this->totalRevenue / $this->totalOrders : 0;
+        $lastMonthRevenue = Order::where('created_at', '>=', now()->subDays(30))->sum('total_amount');
+
+        if ($lastMonthRevenue > 0) {
+            $this->growthPercentage = (($this->totalRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100;
+        } else {
+            $this->growthPercentage = 0;
+        }
         $this->recentOrders = Order::with('user')
             ->latest()
             ->take(5)
