@@ -65,6 +65,13 @@ class Book extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    // app/Models/Book.php
+public function seller()
+{
+    return $this->belongsTo(User::class, 'sold_by'); 
+}
+
+
     // Book has many images
     public function images(): HasMany
     {

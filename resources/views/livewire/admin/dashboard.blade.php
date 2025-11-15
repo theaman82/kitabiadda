@@ -131,9 +131,11 @@
                                         </span>
                                     </div>
                                     <div class="p-4">
-                                        <h3 class="text-gray-900 font-semibold text-sm mb-1 line-clamp-1">{{ $book->title }}
+                                        <h3 class="text-gray-900 font-semibold text-sm mb-1 line-clamp-1">
+                                            {{ $book->title }}
                                         </h3>
-                                        <p class="text-gray-500 text-xs mb-3">by {{ $book->author_name ?? 'Unknown' }}</p>
+                                        <p class="text-gray-500 text-xs mb-3">by {{ $book->author_name ?? 'Unknown' }}
+                                        </p>
                                         <div class="flex justify-between items-center">
                                             <span
                                                 class="text-indigo-600 font-bold text-sm">₹{{ number_format($book->price, 2) }}</span>
@@ -173,20 +175,21 @@
                                         $book->quantity <= 2 => [
                                             'bg' => 'red',
                                             'text' => 'Only ' . $book->quantity . ' left',
-                                            'icon' => 'exclamation-triangle'
+                                            'icon' => 'exclamation-triangle',
                                         ],
                                         $book->quantity <= 5 => [
                                             'bg' => 'yellow',
                                             'text' => 'Only ' . $book->quantity . ' left',
-                                            'icon' => 'exclamation-circle'
+                                            'icon' => 'exclamation-circle',
                                         ],
                                         default => [
                                             'bg' => 'green',
                                             'text' => $book->quantity . ' in stock',
-                                            'icon' => 'check-circle'
+                                            'icon' => 'check-circle',
                                         ],
                                     };
                                 @endphp
+                               @if ($book->quantity < 5)
                                 <div
                                     class="flex justify-between items-center p-3 bg-{{ $alertLevel['bg'] }}-50 rounded-lg border border-{{ $alertLevel['bg'] }}-200">
                                     <div class="flex items-center space-x-3">
@@ -196,16 +199,21 @@
                                                 class="fas fa-{{ $alertLevel['icon'] }} text-{{ $alertLevel['bg'] }}-600 text-sm"></i>
                                         </div>
                                         <div class="min-w-0 flex-1">
-                                            <p class="text-gray-900 font-medium text-sm truncate">{{ $book->title }}</p>
-                                            <p class="text-{{ $alertLevel['bg'] }}-600 text-xs">{{ $alertLevel['text'] }}
+                                            <p class="text-gray-900 font-medium text-sm truncate">{{ $book->title }}
+                                            </p>
+                                            <p class="text-{{ $alertLevel['bg'] }}-600 text-xs">
+                                                {{ $alertLevel['text'] }}
                                             </p>
                                         </div>
                                     </div>
-                                    <a href="#" wire:navigate
-                                        class="bg-{{ $alertLevel['bg'] }}-600 hover:bg-{{ $alertLevel['bg'] }}-700 text-white px-3 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap">
+                                    <button wire:click="restokAlert({{ $book->id }})"
+                                        class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap">
                                         Restock
-                                    </a>
+                                    </button>
+
                                 </div>
+                                   
+                               @endif
                             @empty
                                 <div class="text-center py-6">
                                     <i class="fas fa-check-circle text-green-500 text-3xl mb-3"></i>
