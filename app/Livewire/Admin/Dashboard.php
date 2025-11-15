@@ -47,19 +47,26 @@ class Dashboard extends Component
             ->get();
         $this->stockAlerts = Book::all();
 
-        $this->topSellingBooks = Cache::remember('top_selling_books', 60, function () {
-            return Book::select(
-                'books.*',
-                'authors.name as author_name'
-            )
-                ->join('order_items', 'books.id', '=', 'order_items.book_id')
-                ->leftJoin('authors', 'books.author_id', '=', 'authors.id')
-                ->selectRaw('SUM(order_items.quantity) as total_sold')
-                ->groupBy('books.id', 'authors.name')
-                ->orderByDesc('total_sold')
-                ->take(4)
-                ->get();
-        });
+     $test=  $this->topSellingBooks = Cache::remember('top_selling_books', 60, function () {
+    return Book::query()
+        ->select(
+            'books.*',
+            \DB::raw('STRING_AGG(authors.name, \', \') AS author_names'),
+            \DB::raw('SUM(order_items.quantity) AS total_sold')
+        )
+        ->join('order_items', 'books.id', '=', 'order_items.book_id')
+
+        // Correct many-to-many join
+        ->leftJoin('book_authors', 'books.id', '=', 'book_authors.book_id')
+        ->leftJoin('authors', 'book_authors.author_id', '=', 'authors.id')
+
+        ->groupBy('books.id')
+        ->orderByDesc('total_sold')
+        ->limit(4)
+        ->get();
+});
+
+
 
     }
 
@@ -68,24 +75,37 @@ class Dashboard extends Component
 
     public function restokAlert($bookId)
     {
-        $book = Book::find($bookId);
-        if (!$book)
-            return;
+       $book = Book::with('bookVariants')->find($bookId); // <-- pass book ID
 
-        $seller = $book->seller; // assuming book has relation `seller()`
+if (!$book) {
+    return;
+}
 
+// Check each variant stock
+foreach ($book->bookVariants as $variant) {
+
+    // If variant quantity is low
+    if ($variant->quantity <= 5) {
+
+        $seller = User::find($variant->sold_by);
+        
         if ($seller) {
-            // Save notification in DB
+
+            // Save notification
             Notification::create([
                 'book_id' => $book->id,
                 'seller_id' => $seller->id,
-                'message' => "⚠️ Your book '{$book->title}' stock is below 5!",
+                'message' => "⚠️ Stock Alert: '{$book->title}' ({$variant->condition}) SKU: {$variant->sku} is below 5!",
             ]);
 
-            // Send event through Pusher
+            // Trigger Pusher Event
             event(new StockAlert($book, $seller));
-            $this->dispatch("notify", message: "Notification Sent Sucessfull");
+
+            $this->dispatch("notify", message: "Notification Sent Successfully");
         }
+    }
+}
+
     }
 
 

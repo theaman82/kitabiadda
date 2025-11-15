@@ -65,10 +65,10 @@
                                 {{ $seller->email }}</td>
                             <td class="px-4 py-3 text-left text-sm text-gray-600 border-b border-gray-300">
                                  <!-- View Button -->
-                                    <a wire:navigate href="{{ route('view-seller', $seller->id) }}"
+                                    {{-- <a wire:navigate href="{{ route('view-seller', $seller->id) }}"
                                        class="px-2 py-1 text-xs text-blue-600 bg-blue-50 rounded border border-blue-200 hover:bg-blue-100 transition-colors">
                                         View Seller
-                                    </a></td>
+                                    </a></td> --}}
                         </tr>
                     @empty
                         <tr>No Record Found</tr>
