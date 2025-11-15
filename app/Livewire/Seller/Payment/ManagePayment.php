@@ -8,8 +8,8 @@ use Livewire\WithPagination;
 use App\Models\Payment;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
-#[Layout('components.layouts.seller')]
 
+#[Layout('components.layouts.seller')]
 class ManagePayment extends Component
 {
     use WithPagination;
@@ -56,32 +56,36 @@ class ManagePayment extends Component
 
     public function loadStats()
     {
-        $baseQuery = Payment::whereHas('order.orderItems.book', function($query) {
+        // FIXED: Use book_variants table for sold_by check
+        $baseQuery = Payment::whereHas('order.orderItems.book.bookVariants', function($query) {
             $query->where('sold_by', auth()->id());
         });
 
         $this->stats = [
-            'total_revenue' => $baseQuery->where('payment_status', 'paid')->sum('amount'),
-            'pending_payments' => $baseQuery->where('payment_status', 'pending')->count(),
-            'failed_payments' => $baseQuery->where('payment_status', 'failed')->count(),
-            'refunded_amount' => $baseQuery->where('payment_status', 'refunded')->sum('amount'),
-            'this_month' => $baseQuery->where('payment_status', 'paid')
-                ->whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year)
+            'total_revenue' => (clone $baseQuery)->where('payment_status', 'paid')->sum('amount'),
+            'pending_payments' => (clone $baseQuery)->where('payment_status', 'pending')->count(),
+            'failed_payments' => (clone $baseQuery)->where('payment_status', 'failed')->count(),
+            'refunded_amount' => (clone $baseQuery)->where('payment_status', 'refunded')->sum('amount'),
+            'this_month' => (clone $baseQuery)->where('payment_status', 'paid')
+                ->whereMonth('payments.created_at', now()->month)
+                ->whereYear('payments.created_at', now()->year)
                 ->sum('amount'),
-            'last_month' => $baseQuery->where('payment_status', 'paid')
-                ->whereMonth('created_at', now()->subMonth()->month)
-                ->whereYear('created_at', now()->subMonth()->year)
+            'last_month' => (clone $baseQuery)->where('payment_status', 'paid')
+                ->whereMonth('payments.created_at', now()->subMonth()->month)
+                ->whereYear('payments.created_at', now()->subMonth()->year)
                 ->sum('amount'),
         ];
     }
 
     public function getPaymentsQuery()
     {
-        return Payment::whereHas('order.orderItems.book', function($query) {
+        // FIXED: Use book_variants table for sold_by check
+        return Payment::whereHas('order.orderItems.book.bookVariants', function($query) {
                 $query->where('sold_by', auth()->id());
             })
-            ->with(['order.user', 'order.orderItems.book'])
+            ->with(['order.user', 'order.orderItems.book.bookVariants' => function($query) {
+                $query->where('sold_by', auth()->id());
+            }])
             ->when($this->search, function($query) {
                 $query->where(function($q) {
                     $q->where('razorpay_payment_id', 'like', '%' . $this->search . '%')
@@ -103,16 +107,16 @@ class ManagePayment extends Component
             })
             ->when($this->dateFilter, function($query) {
                 if ($this->dateFilter === 'today') {
-                    $query->whereDate('created_at', today());
+                    $query->whereDate('payments.created_at', today());
                 } elseif ($this->dateFilter === 'week') {
-                    $query->where('created_at', '>=', now()->subWeek());
+                    $query->where('payments.created_at', '>=', now()->subWeek());
                 } elseif ($this->dateFilter === 'month') {
-                    $query->where('created_at', '>=', now()->subMonth());
+                    $query->where('payments.created_at', '>=', now()->subMonth());
                 } elseif ($this->dateFilter === 'year') {
-                    $query->where('created_at', '>=', now()->subYear());
+                    $query->where('payments.created_at', '>=', now()->subYear());
                 }
             })
-            ->orderBy('created_at', 'desc');
+            ->orderBy('payments.created_at', 'desc');
     }
 
     public function getPaymentsProperty()
@@ -122,7 +126,8 @@ class ManagePayment extends Component
 
     public function getPaymentMethodsProperty()
     {
-        return Payment::whereHas('order.orderItems.book', function($query) {
+        // FIXED: Use book_variants table for sold_by check
+        return Payment::whereHas('order.orderItems.book.bookVariants', function($query) {
                 $query->where('sold_by', auth()->id());
             })
             ->select('payment_method', DB::raw('COUNT(*) as count'), DB::raw('SUM(amount) as total'))
