@@ -14,100 +14,85 @@ class BookSeeder extends Seeder
      * Run the database seeds.
      */
     public function run(): void
-    {
-        $books = [
+    {   $books = [
             [
-                'sold_by' => '1',
-                'title' => 'Advanced Chemistry',
-                'slug' => 'advanced-chemistry',
-                'category_id' => 1, // Assuming Science category
-                'author_id' => 1,
-                'edition' => '5th Edition',
-                'publisher_id' => 5,
+                'title' => 'Harry Potter and the Philosopher\'s Stone',
+                'slug' => 'harry-potter-philosophers-stone',
+                'category_id' => 1, // Fiction
+                'edition' => 'First Edition',
+                'publisher_id' => 1, // Penguin
                 'language' => 'English',
-                'total_pages' => '450',
-                'isbn' => '978-1234567890',
-                'description' => 'Comprehensive guide to advanced chemistry concepts',
-                'mrp' => '1200',
-                'price' => '899',
-                'condition' => 'new',
-                'sku' => 'CHEM-001',
-                'quantity' => '50',
-                'height' => '9.5',
-                'width' => '7.5',
-                'weight' => '1.2',
+                'total_pages' => '320',
+                'isbn' => '9780747532743',
+                'description' => 'The first novel in the Harry Potter series and Rowling\'s debut novel.',
+                'height' => '20.3',
+                'width' => '12.7',
+                'weight' => '0.3',
             ],
             [
-                'sold_by' => '1',
-
-                'title' => 'Mathematics for Engineers',
-                'slug' => 'mathematics-for-engineers',
-                'category_id' => 2, // Assuming Mathematics category
-                'author_id' => 2,
-                'edition' => '3rd Edition',
-                'publisher_id' => 5,
+                'title' => 'The Shining',
+                'slug' => 'the-shining',
+                'category_id' => 4, // Mystery
+                'edition' => 'Paperback',
+                'publisher_id' => 2, // HarperCollins
                 'language' => 'English',
-                'total_pages' => '600',
-                'isbn' => '978-1234567891',
-                'description' => 'Essential mathematics concepts for engineering students',
-                'mrp' => '1500',
-                'price' => '1100',
-                'condition' => 'new',
-                'sku' => 'MATH-001',
-                'quantity' => '35',
-                'height' => '10.0',
-                'width' => '8.0',
-                'weight' => '1.5'
+                'total_pages' => '447',
+                'isbn' => '9780385121675',
+                'description' => 'A horror novel by Stephen King.',
+                'height' => '17.8',
+                'width' => '10.8',
+                'weight' => '0.4',
             ],
             [
-                'sold_by' => '2',
-
-                'title' => 'English Grammar Mastery',
-                'slug' => 'english-grammar-mastery',
-                'category_id' => 2, // Assuming Language category
-                'author_id' => 3,
-                'edition' => '2nd Edition',
-                'publisher_id' => 1,
+                'title' => 'A Game of Thrones',
+                'slug' => 'game-of-thrones',
+                'category_id' => 3, // Science Fiction
+                'edition' => 'Illustrated Edition',
+                'publisher_id' => 3, // Simon & Schuster
                 'language' => 'English',
-                'total_pages' => '300',
-                'isbn' => '978-1234567892',
-                'description' => 'Complete guide to English grammar and composition',
-                'mrp' => '800',
-                'price' => '650',
-                'condition' => 'old',
-                'sku' => 'ENG-001',
-                'quantity' => '20',
-                'height' => '9.0',
-                'width' => '7.0',
-                'weight' => '0.8'
+                'total_pages' => '694',
+                'isbn' => '9780553103540',
+                'description' => 'The first novel in A Song of Ice and Fire series.',
+                'height' => '23.4',
+                'width' => '15.6',
+                'weight' => '1.1',
             ],
             [
-                'sold_by' => '3',
-
-                'title' => 'Physics Fundamentals',
-                'slug' => 'physics-fundamentals',
-                'category_id' => 1, // Science category
-                'author_id' => 2,
-                'edition' => '4th Edition',
-                'publisher_id' => 2,
+                'title' => 'Murder on the Orient Express',
+                'slug' => 'murder-orient-express',
+                'category_id' => 4, // Mystery
+                'edition' => 'Classic Edition',
+                'publisher_id' => 4, // Macmillan
                 'language' => 'English',
-                'total_pages' => '550',
-                'isbn' => '978-1234567893',
-                'description' => 'Fundamental concepts of physics with practical examples',
-                'mrp' => '1300',
-                'price' => '950',
-                'condition' => 'new',
-                'sku' => 'PHY-001',
-                'quantity' => '40',
-                'height' => '9.8',
-                'width' => '7.8',
-                'weight' => '1.3'
+                'total_pages' => '256',
+                'isbn' => '9780062693662',
+                'description' => 'A detective novel by Agatha Christie.',
+                'height' => '19.8',
+                'width' => '12.9',
+                'weight' => '0.3',
             ],
-         
+            [
+                'title' => 'Sapiens: A Brief History of Humankind',
+                'slug' => 'sapiens-brief-history',
+                'category_id' => 2, // Non-Fiction
+                'edition' => 'Updated Edition',
+                'publisher_id' => 5, // Hachette
+                'language' => 'English',
+                'total_pages' => '512',
+                'isbn' => '9780062316097',
+                'description' => 'A book by Yuval Noah Harari.',
+                'height' => '20.3',
+                'width' => '13.5',
+                'weight' => '0.6',
+            ],
         ];
 
         foreach ($books as $bookData) {
-            Book::create($bookData);
+            $book = Book::create($bookData);
+            
+            // Attach random authors
+            $authors = Author::inRandomOrder()->limit(rand(1, 2))->get();
+            $book->authors()->attach($authors);
         }
     }
 }

@@ -10,65 +10,64 @@
         </div>
     </div>
 
-    <!-- Stats Overview -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Total Revenue -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-gray-500">Total Revenue</p>
-                    <h3 class="text-2xl font-bold text-gray-800">₹{{ number_format($stats['total_revenue'], 2) }}</h3>
-                    <p class="text-xs text-gray-500 mt-1">All time earnings</p>
-                </div>
-                <div class="p-3 bg-green-50 rounded-lg">
-                    <i class="fas fa-dollar-sign text-green-500 text-xl"></i>
-                </div>
+   <!-- Stats Overview -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Revenue -->
+    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Total Revenue</p>
+                <h3 class="text-2xl font-bold text-gray-800">₹{{ number_format($stats['total_revenue'] ?? 0, 2) }}</h3>
+                <p class="text-xs text-gray-500 mt-1">All time earnings</p>
             </div>
-          
-        </div>
-
-        <!-- This Month -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-gray-500">This Month</p>
-                    <h3 class="text-2xl font-bold text-gray-800">₹{{ number_format($stats['this_month'], 2) }}</h3>
-                    <p class="text-xs text-gray-500 mt-1">Current month revenue</p>
-                </div>
-                <div class="p-3 bg-blue-50 rounded-lg">
-                    <i class="fas fa-calendar-alt text-blue-500 text-xl"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Pending Payments -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-gray-500">Pending Payments</p>
-                    <h3 class="text-2xl font-bold text-yellow-600">{{ $stats['pending_payments'] }}</h3>
-                    <p class="text-xs text-gray-500 mt-1">Awaiting clearance</p>
-                </div>
-                <div class="p-3 bg-yellow-50 rounded-lg">
-                    <i class="fas fa-clock text-yellow-500 text-xl"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Refunded -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-gray-500">Refunded Amount</p>
-                    <h3 class="text-2xl font-bold text-red-600">₹{{ number_format($stats['refunded_amount'], 2) }}</h3>
-                    <p class="text-xs text-gray-500 mt-1">Total refunds processed</p>
-                </div>
-                <div class="p-3 bg-red-50 rounded-lg">
-                    <i class="fas fa-undo-alt text-red-500 text-xl"></i>
-                </div>
+            <div class="p-3 bg-green-50 rounded-lg">
+                <i class="fas fa-dollar-sign text-green-500 text-xl"></i>
             </div>
         </div>
     </div>
+
+    <!-- This Month -->
+    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">This Month</p>
+                <h3 class="text-2xl font-bold text-gray-800">₹{{ number_format($stats['this_month'] ?? 0, 2) }}</h3>
+                <p class="text-xs text-gray-500 mt-1">Current month revenue</p>
+            </div>
+            <div class="p-3 bg-blue-50 rounded-lg">
+                <i class="fas fa-calendar-alt text-blue-500 text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Payments -->
+    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Pending Payments</p>
+                <h3 class="text-2xl font-bold text-yellow-600">{{ $stats['pending_payments'] ?? 0 }}</h3>
+                <p class="text-xs text-gray-500 mt-1">Awaiting clearance</p>
+            </div>
+            <div class="p-3 bg-yellow-50 rounded-lg">
+                <i class="fas fa-clock text-yellow-500 text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Refunded -->
+    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-500">Refunded Amount</p>
+                <h3 class="text-2xl font-bold text-red-600">₹{{ number_format($stats['refunded_amount'] ?? 0, 2) }}</h3>
+                <p class="text-xs text-gray-500 mt-1">Total refunds processed</p>
+            </div>
+            <div class="p-3 bg-red-50 rounded-lg">
+                <i class="fas fa-undo-alt text-red-500 text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
 
     <!-- Filters and Search -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 mb-6">

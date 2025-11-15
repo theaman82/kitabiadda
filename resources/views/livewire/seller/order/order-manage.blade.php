@@ -135,6 +135,11 @@
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse($orders as $order)
+                    @php
+                        // Calculate seller-specific totals
+                        $sellerItemsCount = $order->orderItems->count();
+                        $sellerTotalAmount = $order->orderItems->sum('subtotal');
+                    @endphp
                     <tr class="hover:bg-gray-50 transition-colors">
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm font-medium text-gray-900">{{ $order->order_number }}</div>
@@ -145,12 +150,12 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-900">
-                                {{ $order->orderItems->where('book.sold_by', auth()->id())->count() }} items
+                                {{ $sellerItemsCount }} items
                             </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm font-medium text-gray-900">
-                                ${{ number_format($order->orderItems->where('book.sold_by', auth()->id())->sum('subtotal'), 2) }}
+                                ${{ number_format($sellerTotalAmount, 2) }}
                             </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">

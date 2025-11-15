@@ -8,30 +8,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Book extends Model
-{
-    protected $fillable = [
-        'sold_by',
-        'title',
-        'slug',
-        'category_id',
-        'author_id',
-        'edition',
-        'publisher_id', // ✅ corrected field name
-        'language',
-        'total_pages',
-        'isbn',
-        'description',
-        'mrp',
-        'price',
-        'condition',
-        'sku',
-        'quantity',
-        'height',
-        'width',
-        'weight',
-        'status',
-        'primary_image_id', // ✅ for linking with primary image
+{    protected $fillable = [
+        'title', 'sold_by', 'slug', 'category_id', 'edition', 
+        'publisher_id', 'language', 'total_pages', 'isbn', 
+        'description', 'height', 'width', 'weight', 'status'
     ];
+
+      // Book has many variants
+    public function variants(): HasMany
+    {
+        return $this->hasMany(BookVariant::class);
+    }
 
     // 🔹 Relations
 
@@ -40,7 +27,15 @@ class Book extends Model
     {
         return $this->belongsTo(User::class, 'sold_by');
     }
+    public function bookVariants()
+{
+    return $this->hasMany(BookVariant::class);
+}
 
+public function orderItems()
+{
+    return $this->hasMany(OrderItem::class);
+}
     // Book belongs to category
     public function category(): BelongsTo
     {
@@ -52,6 +47,10 @@ class Book extends Model
     {
         return $this->belongsTo(Author::class);
     }
+  public function authors()
+    {
+        return $this->belongsToMany(Author::class, 'book_authors');
+    }
 
     // Book belongs to publisher
     public function publisher(): BelongsTo
@@ -59,11 +58,7 @@ class Book extends Model
         return $this->belongsTo(Publisher::class);
     }
 
-    // Book has many order items
-    public function orderItems(): HasMany
-    {
-        return $this->hasMany(OrderItem::class);
-    }
+    
 
     // app/Models/Book.php
 public function seller()
@@ -90,4 +85,6 @@ public function seller()
         'mrp' => 'decimal:2',
         'quantity' => 'integer',
     ];
+    
+    
 }

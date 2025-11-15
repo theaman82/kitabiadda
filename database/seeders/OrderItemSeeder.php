@@ -10,44 +10,29 @@ use Illuminate\Database\Seeder;
 
 class OrderItemSeeder extends Seeder
 {   public function run(): void
-    {
-        $orders = Order::all();
+    { $orders = Order::all();
         $books = Book::all();
 
-        if ($orders->isEmpty() || $books->isEmpty()) {
-            $this->command->info('No orders or books found. Please run OrderSeeder and BookSeeder first.');
-            return;
-        }
-
-        $orderItems = [];
-
         foreach ($orders as $order) {
-            $numberOfItems = rand(1, 4);
-            
-            for ($i = 0; $i < $numberOfItems; $i++) {
-                $book = $books->random();
-                $quantity = rand(1, 3);
-                $bookPrice = $book->price;
-                $bookDiscount = $this->calculateRandomDiscount($bookPrice);
-                $subtotal = ($bookPrice - $bookDiscount) * $quantity;
+            $numItems = rand(1, 4);
+            $booksForOrder = $books->random($numItems);
 
-                $orderItems[] = [
+            foreach ($booksForOrder as $book) {
+                $quantity = rand(1, 3);
+                $bookPrice = rand(200, 1500);
+                $discount = rand(0, 100);
+                $subtotal = ($bookPrice - $discount) * $quantity;
+
+                OrderItem::create([
                     'order_id' => $order->id,
                     'book_id' => $book->id,
                     'quantity' => $quantity,
                     'book_title' => $book->title,
                     'book_price' => $bookPrice,
-                    'book_discount' => $bookDiscount,
+                    'book_discount' => $discount,
                     'subtotal' => $subtotal,
-                    'created_at' => $order->created_at,
-                    'updated_at' => $order->updated_at,
-                ];
+                ]);
             }
-        }
-
-        // Insert all order items
-        foreach ($orderItems as $orderItemData) {
-            OrderItem::create($orderItemData);
         }
     }
 
