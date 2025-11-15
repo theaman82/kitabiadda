@@ -58,7 +58,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('view-order/invoice/{id}', OrderInvoice::class)->name('order-invoice');
         
     });
-});
+ });
 
 Route::middleware(['auth', 'seller'])->group(function () {
     Route::name("seller.")->prefix("seller")->group(function () {
