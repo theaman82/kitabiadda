@@ -51,9 +51,14 @@ class ManagePublisher extends Component
 
     public function confirmDelete($id)
     {
-        Publisher::findOrFail($id)->delete();
+        $publisher = Publisher::find($id);
 
-        $this->dispatch('notify', 'Publisher deleted successfully!');
+        if (!$publisher) {
+            $this->dispatch('notify-error', message: 'Publisher not found or already deleted!');
+            return;
+        }
+
+        $this->dispatch('confirm', Publisher::class, $id, $publisher->name ?? 'Unknown name');
     }
 
     public function resetForm()

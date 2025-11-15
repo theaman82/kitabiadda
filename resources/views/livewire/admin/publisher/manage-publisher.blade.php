@@ -1,72 +1,76 @@
-<div class="min-h-screen bg-gray-50 py-10 px-6" 
+<div class="min-h-screen bg-gray-50 py-10 px-6"
      x-data="{ openModal: false, viewMode: 'view' }">
 
-    <div class="max-w-6xl mx-auto bg-white shadow-lg rounded-2xl overflow-hidden">
+    <div class="max-w-7xl mx-auto bg-white shadow-md rounded-xl">
 
         <!-- Header -->
-        <div class="flex flex-col md:flex-row items-center justify-between bg-gradient-to-r from-gray-600 to-gray-600 text-white p-6">
-            <h2 class="text-2xl font-semibold">Manage Publishers</h2>
+        <div class="flex flex-col md:flex-row items-center justify-between px-6 py-5 border-b border-gray-100 bg-white">
+            <h2 class="text-2xl font-semibold text-gray-800">Manage Publishers</h2>
 
-            <button @click="openModal = true; viewMode = 'add'" 
-                class="mt-3 md:mt-0 bg-white text-gray-700 px-5 py-2 rounded-lg font-medium shadow hover:bg-blue-50 transition">
-                + Add Publisher
-            </button>
+            <div class="flex items-center gap-3 mt-4 md:mt-0">
+
+                <!-- Search Box -->
+                <div class="relative">
+                    <i class="fa fa-search absolute left-3 top-3 text-gray-400 text-sm"></i>
+                    <input type="text"
+                        wire:model.live="search"
+                        placeholder="Search publishers..."
+                        class="ps-10 pe-4 py-2.5 rounded-lg w-72 text-sm bg-white shadow-sm focus:ring-2 focus:ring-blue-300 outline-none border border-gray-200">
+                </div>
+
+                <!-- Add Button -->
+                <button @click="openModal = true; viewMode = 'add'"
+                    class="bg-black text-white px-4 py-2.5 rounded-lg shadow hover:bg-gray-800 transition text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Add Publisher
+                </button>
+            </div>
         </div>
 
-        <!-- Search -->
-        <div class="px-6 mt-4">
-            <input type="text" 
-                wire:model.live="search"
-                placeholder="Search publishers..."
-                class="border border-gray-300 px-4 py-2 rounded-lg w-full md:w-1/3 focus:ring-2 focus:ring-blue-300 outline-none">
-        </div>
-
-        <!-- Table -->
-        <div class="overflow-x-auto p-6">
-            <table class="min-w-full border border-gray-200 rounded-lg">
+        <!-- Table Area -->
+        <div class="overflow-x-auto px-6 py-6">
+            <table class="min-w-full table-auto">
                 <thead>
-                    <tr class="bg-gray-100 text-gray-700 uppercase text-sm">
-                        <th class="px-6 py-3 border-b text-left">ID</th>
-                        <th class="px-6 py-3 border-b text-left">Name</th>
-                        <th class="px-6 py-3 border-b text-left">Created At</th>
-                        <th class="px-6 py-3 border-b text-left">Updated At</th>
-                        <th class="px-6 py-3 border-b text-center">Actions</th>
+                    <tr class="bg-gray-50 text-gray-700 text-sm uppercase">
+                        <th class="px-6 py-3 text-left">ID</th>
+                        <th class="px-6 py-3 text-left">Publisher</th>
+                        <th class="px-6 py-3 text-left">Created</th>
+                        <th class="px-6 py-3 text-left">Updated</th>
+                        <th class="px-6 py-3 text-center">Actions</th>
                     </tr>
                 </thead>
+
                 <tbody>
-
                     @forelse($publishers as $publisher)
-                    <tr class="hover:bg-gray-50 transition">
-                        <td class="px-6 py-3 border-b text-gray-700">{{ $publisher->id }}</td>
-                        <td class="px-6 py-3 border-b font-medium text-gray-800">{{ $publisher->name }}</td>
-                        <td class="px-6 py-3 border-b text-gray-500">{{ $publisher->created_at->format('Y-m-d') }}</td>
-                        <td class="px-6 py-3 border-b text-gray-500">{{ $publisher->updated_at->format('Y-m-d') }}</td>
+                        <tr class="hover:bg-gray-50 transition text-sm border-b border-gray-100">
+                            <td class="px-6 py-4 text-gray-700">{{ $publisher->id }}</td>
 
-                        <td class="px-6 py-3 border-b text-center space-x-2">
+                            <td class="px-6 py-4">
+                                <p class="font-semibold text-gray-800">{{ $publisher->name }}</p>
+                            </td>
 
-                            <button wire:click="viewPublisher({{ $publisher->id }})"
-                                @click="openModal = true; viewMode = 'view'"
-                                class="text-blue-600 hover:text-blue-800 transition font-medium">
-                                👁 View
-                            </button>
+                            <td class="px-6 py-4 text-gray-600">{{ $publisher->created_at->format('Y-m-d') }}</td>
+                            <td class="px-6 py-4 text-gray-600">{{ $publisher->updated_at->format('Y-m-d') }}</td>
 
-                            <button wire:click="confirmDelete({{ $publisher->id }})"
-                                class="text-red-600 hover:text-red-800 transition font-medium">
-                                🗑
-                            </button>
+                            <td class="py-4 text-center flex gap-4 justify-center">
+                                <button wire:click="viewPublisher({{ $publisher->id }})"
+                                    @click="openModal = true; viewMode = 'view'"
+                                    class="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </button>
 
-                        </td>
-                    </tr>
+                                <button wire:click="confirmDelete({{ $publisher->id }})"
+                                    class="text-red-600 hover:text-red-800 font-medium flex items-center gap-1">
+                                    <i class="fa-solid fa-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
                     @empty
-
-                    <tr>
-                        <td colspan="5" class="text-center py-6 text-gray-500">
-                            No publishers found.
-                        </td>
-                    </tr>
-
+                        <tr>
+                            <td colspan="5" class="text-center py-6 text-gray-500">
+                                No publishers found.
+                            </td>
+                        </tr>
                     @endforelse
-
                 </tbody>
             </table>
 
@@ -79,59 +83,57 @@
 
 
     <!-- Modal -->
-    <div x-show="openModal" 
-         x-transition.opacity 
-         class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+    <div x-show="openModal"
+         x-transition.opacity
+         class="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
         <div @click.away="openModal = false"
-            class="bg-white w-full max-w-md rounded-xl shadow-lg p-6 relative">
+            class="bg-white w-full max-w-md rounded-xl shadow-xl p-6 relative">
 
             <button @click="openModal = false"
-                class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition">✕</button>
+                class="absolute top-3 right-3 text-gray-400 hover:text-gray-600">✕</button>
 
             <h3 class="text-xl font-semibold text-gray-800 mb-4"
                 x-text="
-                    viewMode === 'add' ? 'Add Publisher' : 
-                    viewMode === 'edit' ? 'Edit Publisher' : 
+                    viewMode === 'add' ? 'Add Publisher' :
+                    viewMode === 'edit' ? 'Edit Publisher' :
                     'View Publisher'
                 ">
             </h3>
 
             <form wire:submit.prevent="savePublisher" class="space-y-4">
 
-                <!-- Name input -->
+                <!-- Input Box -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Publisher Name</label>
-                    <input type="text" 
+                    <input type="text"
                         wire:model="name"
                         placeholder="Enter publisher name"
                         :disabled="viewMode === 'view'"
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-200 outline-none">
+                        class="w-full rounded-lg px-4 py-3 shadow-sm border border-gray-200 focus:ring-2 focus:ring-blue-200 outline-none bg-white">
                 </div>
 
                 <!-- Footer Buttons -->
                 <div class="flex justify-end space-x-3 pt-4">
 
-                    <!-- Edit button in view mode -->
                     <template x-if="viewMode === 'view'">
                         <button type="button"
                             @click="viewMode = 'edit'"
-                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                             Edit
                         </button>
                     </template>
 
-                    <!-- Save Button (for add/edit) -->
                     <template x-if="viewMode === 'edit' || viewMode === 'add'">
                         <button type="submit"
-                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
                             Save
                         </button>
                     </template>
 
                     <button type="button"
                         @click="openModal = false"
-                        class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition">
+                        class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200">
                         Close
                     </button>
 

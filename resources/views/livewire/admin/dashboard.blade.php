@@ -36,6 +36,20 @@
                         ₹{{ number_format($totalRevenue, 0, '.', ',') }}
                     </p>
                 </div>
+
+                <div class="p-5 rounded-xl bg-light shadow-sm border border-accent hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start mb-3">
+                        <p class="text-gray font-medium">Growth</p>
+                        <div class="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
+                             <i class="fas fa-dollar-sign text-primary"></i>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-semibold text-primary">
+                           {{ number_format($growthPercentage, 2) }}%
+
+                    </p>
+                </div>
+
             </div>
 
 
@@ -109,7 +123,7 @@
 
                     <!-- Most Selling Books -->
                     <!-- Most Selling Books -->
-                    <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+                    {{-- <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
                         <div class="flex justify-between items-center mb-6">
                             <h2 class="text-xl font-semibold text-gray-900">Most Selling Books</h2>
                             <a href="#"
@@ -153,7 +167,7 @@
                                 </div>
                             @endforelse
                         </div>
-                    </div>
+                    </div> --}}
 
                 </div>
 
