@@ -39,11 +39,14 @@ class Index extends Component
         $query = Author::query();
 
         if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('bio', 'like', "%{$this->search}%");
+            $search = strtolower($this->search);
+
+            $query->where(function ($q) use ($search) {
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(bio) LIKE ?', ["%{$search}%"]);
             });
         }
+
 
         if ($this->statusFilter) {
             $query->where('status', $this->statusFilter);

@@ -130,6 +130,17 @@
                     </div>
                     <span class="font-medium text-sm">Authors</span>
                 </a>
+                 <a href="{{ route('manage-publishers') }}" wire:navigate
+                    class="flex items-center space-x-3 px-3 py-3 rounded-lg text-light hover:bg-accent hover:text-primary transition-all group">
+                    <div class="w-8 h-8 flex items-center justify-center">
+                        <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                        </svg>
+                    </div>
+                    <span class="font-medium text-sm">Manage Publishers</span>
+                </a>
 
                 <!-- Manage Coupon -->
                 <a href="{{ route('manage-coupons') }}" wire:navigate

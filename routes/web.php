@@ -25,6 +25,7 @@ use \App\Livewire\Admin\Author\Create as Add;
 use App\Livewire\Admin\Author\Edit;
 use App\Livewire\Admin\Author\View;
 use App\Livewire\Admin\Invoice\OrderInvoice;
+use App\Livewire\Admin\Publisher\ManagePublisher;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
@@ -36,7 +37,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', Register::class)->name('register');
 });
 
-Route::middleware(['auth', 'admin'])->group(function () {
+Route::middleware(['auth', 'admin',])->group(function () {
     Route::prefix('admin')->group(function () {
         Route::get('/', Dashboard::class)->name('dashboard');
         Route::get('/categories/index', Index::class)->name('categories.index');
@@ -56,6 +57,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/edit-book/{slug}', EditSellerBook::class)->name('edit-book');
         Route::get('/manage-all-books', ManageAllBooks::class)->name('manage-all-books');
         Route::get('view-order/invoice/{id}', OrderInvoice::class)->name('order-invoice');
+        Route::get('/manage-publishers', ManagePublisher::class)->name('manage-publishers');
         
     });
 });
