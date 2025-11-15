@@ -61,10 +61,10 @@ public function orderItems()
     
 
     // app/Models/Book.php
-public function seller()
-{
-    return $this->belongsTo(User::class, 'sold_by'); 
-}
+// public function seller()
+// {
+//     return $this->belongsTo(User::class, 'sold_by'); 
+// }
 
 
     // Book has many images

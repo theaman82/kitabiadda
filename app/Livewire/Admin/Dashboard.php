@@ -37,7 +37,7 @@ class Dashboard extends Component
             ->get();
         $this->stockAlerts = Book::all();
 
-       $this->topSellingBooks = Cache::remember('top_selling_books', 60, function () {
+     $test=  $this->topSellingBooks = Cache::remember('top_selling_books', 60, function () {
     return Book::query()
         ->select(
             'books.*',
@@ -57,6 +57,7 @@ class Dashboard extends Component
 });
 
 
+
     }
 
 
@@ -64,24 +65,37 @@ class Dashboard extends Component
 
     public function restokAlert($bookId)
     {
-        $book = Book::find($bookId);
-        if (!$book)
-            return;
+       $book = Book::with('bookVariants')->find($bookId); // <-- pass book ID
 
-        $seller = $book->seller; // assuming book has relation `seller()`
+if (!$book) {
+    return;
+}
 
+// Check each variant stock
+foreach ($book->bookVariants as $variant) {
+
+    // If variant quantity is low
+    if ($variant->quantity <= 5) {
+
+        $seller = User::find($variant->sold_by);
+        
         if ($seller) {
-            // Save notification in DB
+
+            // Save notification
             Notification::create([
                 'book_id' => $book->id,
                 'seller_id' => $seller->id,
-                'message' => "⚠️ Your book '{$book->title}' stock is below 5!",
+                'message' => "⚠️ Stock Alert: '{$book->title}' ({$variant->condition}) SKU: {$variant->sku} is below 5!",
             ]);
 
-            // Send event through Pusher
+            // Trigger Pusher Event
             event(new StockAlert($book, $seller));
-            $this->dispatch("notify", message: "Notification Sent Sucessfull");
+
+            $this->dispatch("notify", message: "Notification Sent Successfully");
         }
+    }
+}
+
     }
 
 

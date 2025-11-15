@@ -41,7 +41,7 @@ class Login extends Component
             } elseif ($user->hasRole('seller')) {
                 return redirect()->intended(route('seller.dashboard'));
             } else {
-                return redirect()->intended(route('home'));
+                return redirect('/admin');
             }
         }
 

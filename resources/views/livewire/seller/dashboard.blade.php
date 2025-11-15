@@ -1,4 +1,10 @@
 <div class="min-h-screen p-6">
+    <div id="toast" class="fixed bottom-5 right-5 bg-white border shadow-lg rounded-lg p-4 hidden z-50">
+    <p id="title" class="font-semibold text-gray-800"></p>
+    <p id="body" class="text-sm text-gray-600"></p>
+</div>
+<audio id="sound" src="/sounds/Notificaion.mp3" preload="auto"></audio>
+
     <div class="max-w-7xl mx-auto">
         <!-- Header -->
         <div class="mb-8">
@@ -254,7 +260,8 @@
     });
 </script>
 
+
 </div>
 
-<!-- Alpine.js for dropdown functionality -->
-<script src="//unpkg.com/alpinejs" defer></script>
+{{-- <!-- Alpine.js for dropdown functionality -->
+<script src="//unpkg.com/alpinejs" defer></script> --}}
