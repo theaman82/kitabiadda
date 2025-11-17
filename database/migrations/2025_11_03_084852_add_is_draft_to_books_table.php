@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('books', function (Blueprint $table) {
-        $table->boolean('is_draft')->default(false)->after('quantity');
+        $table->boolean('is_draft')->default(false);
         });
     }
 
