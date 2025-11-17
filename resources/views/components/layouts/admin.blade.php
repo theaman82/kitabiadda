@@ -8,6 +8,14 @@
     @vite('resources/css/app.css')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    {{-- resources/views/components/layouts/admin.blade.php (or any parent layout) --}}
+@push('styles')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css">
+@endpush
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js" defer></script>
+@endpush
     <style>
         .sidebar-transition {
             transition: all 0.3s ease-in-out;
@@ -415,3 +423,27 @@
 </body>
 
 </html>
+@push('scripts')
+<script>
+    document.addEventListener('livewire:load', () => {
+        Livewire.hook('message.processed', (message, component) => {
+            // Re-init TomSelect after Livewire updates the DOM
+            if (document.querySelector('#genre-ts')) {
+                if (window.genreTomSelect) window.genreTomSelect.destroy();
+                window.genreTomSelect = new TomSelect('#genre-ts', {/* same config as above */});
+            }
+        });
+    });
+
+    // Sync TomSelect → hidden select (so Livewire sees the values)
+    document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('change', (e) => {
+            if (e.target && e.target.id === 'genre-ts') {
+                const hidden = document.getElementById('genre');
+                const selected = Array.from(e.target.selectedOptions).map(o => o.value);
+                hidden.innerHTML = selected.map(v => `<option value="${v}" selected></option>`).join('');
+            }
+        });
+    });
+</script>
+@endpush
