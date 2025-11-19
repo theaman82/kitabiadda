@@ -11,124 +11,90 @@ use App\Models\BookVariant;
 
 #[Layout('components.layouts.seller')]
 class OrderManage extends Component
-{
-    use WithPagination;
+{ use WithPagination;
 
     public $search = '';
     public $statusFilter = '';
     public $dateFilter = '';
+    public $perPage = 10;
 
-    protected $queryString = [
-        'search' => ['except' => ''],
-        'statusFilter' => ['except' => ''],
-        'dateFilter' => ['except' => ''],
-    ];
-
-    public function updatingSearch()
+    public function getOrderStatsProperty()
     {
-        $this->resetPage();
-    }
+        $sellerId = auth()->id();
+        
+        // Get seller's order items through book variants
+        $sellerOrderItems = OrderItem::whereHas('book.bookVariants', function($query) use ($sellerId) {
+            $query->where('sold_by', $sellerId);
+        })
+        ->whereHas('order')
+        ->get();
 
-    public function updatingStatusFilter()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingDateFilter()
-    {
-        $this->resetPage();
+        return [
+            'total' => $sellerOrderItems->groupBy('order_id')->count(),
+            'pending' => $sellerOrderItems->where('order.status', 'pending')->groupBy('order_id')->count(),
+            'processing' => $sellerOrderItems->where('order.status', 'processing')->groupBy('order_id')->count(),
+            'completed' => $sellerOrderItems->where('order.status', 'completed')->groupBy('order_id')->count(),
+            'canceled' => $sellerOrderItems->where('order.status', 'canceled')->groupBy('order_id')->count(),
+        ];
     }
 
     public function updateOrderStatus($orderId, $status)
     {
-        // Get order with items that have book variants belonging to this seller
-        $order = Order::where('id', $orderId)
-            ->whereHas('orderItems.book.bookVariants', function($query) {
-                $query->where('sold_by', auth()->id());
+        // Only update if the seller has items in this order
+        $sellerId = auth()->id();
+        
+        $hasSellerItems = OrderItem::where('order_id', $orderId)
+            ->whereHas('book.bookVariants', function($query) use ($sellerId) {
+                $query->where('sold_by', $sellerId);
             })
-            ->firstOrFail();
+            ->exists();
 
-        $order->update(['status' => $status]);
-
-        // If order is completed, update book variant quantities
-        if ($status === 'completed') {
-            foreach ($order->orderItems as $item) {
-                if ($item->book) {
-                    $bookVariant = BookVariant::where('book_id', $item->book_id)
-                        ->where('sold_by', auth()->id())
-                        ->first();
-                    
-                    if ($bookVariant) {
-                        $bookVariant->decrement('quantity', $item->quantity);
-                    }
-                }
-            }
+        if (!$hasSellerItems) {
+            session()->flash('error', 'You are not authorized to update this order.');
+            return;
         }
 
-        session()->flash('message', "Order status updated to " . ucfirst($status));
+        $order = Order::findOrFail($orderId);
+        $order->update(['status' => $status]);
+        
+        session()->flash('message', "Order #{$order->order_number} status updated to " . ucfirst($status) . ".");
     }
 
-    public function getOrdersQuery()
+    public function render()
     {
-        return Order::whereHas('orderItems.book.bookVariants', function($query) {
-                $query->where('sold_by',auth()->id());
+        $sellerId = auth()->id();
+
+        // Get orders that have items sold by this seller
+        $orders = Order::with(['user', 'orderItems.book.bookVariants'])
+            ->whereHas('orderItems.book.bookVariants', function($query) use ($sellerId) {
+                $query->where('sold_by', $sellerId);
             })
-            ->with(['user', 'orderItems' => function($query) {
-                $query->whereHas('book.bookVariants', function($q) {
-                    $q->where('sold_by', auth()->id());
-                });
-            }, 'orderItems.book.bookVariants' => function($query) {
-                $query->where('sold_by', auth()->id());
-            }])
-            ->when($this->search, function($query) {
-                $query->where(function($q) {
+            ->when($this->search, function ($query) {
+                $query->where(function ($q) {
                     $q->where('order_number', 'like', '%' . $this->search . '%')
-                      ->orWhereHas('user', function($q) {
+                      ->orWhereHas('user', function ($q) {
                           $q->where('name', 'like', '%' . $this->search . '%')
                             ->orWhere('email', 'like', '%' . $this->search . '%');
                       });
                 });
             })
-            ->when($this->statusFilter, function($query) {
+            ->when($this->statusFilter, function ($query) {
                 $query->where('status', $this->statusFilter);
             })
-            ->when($this->dateFilter, function($query) {
-                if ($this->dateFilter === 'today') {
-                    $query->whereDate('created_at', today());
-                } elseif ($this->dateFilter === 'week') {
-                    $query->where('created_at', '>=', now()->subWeek());
-                } elseif ($this->dateFilter === 'month') {
-                    $query->where('created_at', '>=', now()->subMonth());
-                }
+            ->when($this->dateFilter, function ($query) {
+                match ($this->dateFilter) {
+                    'today' => $query->whereDate('created_at', today()),
+                    'week' => $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]),
+                    'month' => $query->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()]),
+                    default => $query
+                };
             })
-            ->orderBy('created_at', 'desc');
-    }
+            ->orderBy('created_at', 'desc')
+            ->paginate($this->perPage);
 
-    public function getOrdersProperty()
-    {
-        return $this->getOrdersQuery()->paginate(10);
-    }
-
-    public function getOrderStatsProperty()
-    {
-        $baseQuery = Order::whereHas('orderItems.book.bookVariants', function($query) {
-            $query->where('sold_by', auth()->id());
-        });
-
-        return [
-            'total' => $baseQuery->count(),
-            'pending' => (clone $baseQuery)->where('status', 'pending')->count(),
-            'processing' => (clone $baseQuery)->where('status', 'processing')->count(),
-            'completed' => (clone $baseQuery)->where('status', 'completed')->count(),
-            'canceled' => (clone $baseQuery)->where('status', 'canceled')->count(),
-        ];
-    }
-
-    public function render()
-    {
         return view('livewire.seller.order.order-manage', [
-            'orders' => $this->orders,
-            'orderStats' => $this->orderStats
+            'orders' => $orders,
+            'orderStats' => $this->orderStats,
         ]);
     }
 }

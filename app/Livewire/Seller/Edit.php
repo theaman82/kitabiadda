@@ -33,12 +33,8 @@ class Edit extends Component
     public $authorSearch = '';
     public $searchResults = [];
 
-    // Publisher fields
-    public $publisherSearch = '';
-    public $publisherResults = [];
-    public $selectedPublisher = null;
-    public $showNewPublisher = false;
-    public $newPublisherName = '';
+    // Simple publisher field (like in AddBook)
+    public $publisher_name = '';
 
     // Variants
     public $variants = [];
@@ -65,7 +61,7 @@ class Edit extends Component
             'author_ids' => 'required|array|min:1',
             'author_ids.*' => 'exists:authors,id',
             'isbn' => 'nullable|string|max:100|unique:books,isbn,' . $this->book->id,
-            'publisher_id' => 'nullable|exists:publishers,id',
+            'publisher_name' => 'nullable|string|max:255', // Changed from publisher_id
             'category_id' => 'required|exists:categories,id',
             'language' => 'required|string|max:50',
             'total_pages' => 'nullable|integer|min:1',
@@ -122,12 +118,8 @@ class Edit extends Component
         $this->author_ids = $this->book->authors->pluck('id')->toArray();
         $this->selectedAuthors = $this->book->authors->pluck('name', 'id')->toArray();
 
-        // Set selected publisher
-        if ($this->book->publisher) {
-            $this->selectedPublisher = $this->book->publisher;
-            $this->publisherSearch = $this->book->publisher->name;
-            $this->publisher_id = $this->book->publisher->id;
-        }
+        // Set publisher name (simple approach)
+        $this->publisher_name = $this->book->publisher ? $this->book->publisher->name : '';
 
         // Load only seller's variants
         $this->loadVariants();
@@ -192,73 +184,7 @@ class Edit extends Component
         $this->searchResults = [];
     }
 
-    // Publisher search functionality
-    public function updatedPublisherSearch($value)
-    {
-        if (strlen($value) > 2) {
-            $this->publisherResults = Publisher::where('name', 'like', '%' . $value . '%')
-                ->limit(10)
-                ->get();
-        } else {
-            $this->publisherResults = [];
-        }
-        $this->showNewPublisher = false;
-    }
-
-    public function selectPublisher($publisherId)
-    {
-        $publisher = Publisher::find($publisherId);
-        if ($publisher) {
-            $this->selectedPublisher = $publisher;
-            $this->publisher_id = $publisher->id;
-            $this->publisherSearch = $publisher->name;
-            $this->publisherResults = [];
-            $this->showNewPublisher = false;
-        }
-    }
-
-    public function createNewPublisher()
-    {
-        $this->validate([
-            'newPublisherName' => 'required|string|min:2|max:255|unique:publishers,name',
-        ]);
-
-        $publisher = Publisher::create([
-            'name' => trim($this->newPublisherName),
-        ]);
-
-        $this->selectedPublisher = $publisher;
-        $this->publisher_id = $publisher->id;
-        $this->publisherSearch = $publisher->name;
-        $this->newPublisherName = '';
-        $this->showNewPublisher = false;
-        $this->publisherResults = [];
-    }
-
-    public function showCreatePublisher()
-    {
-        $this->showNewPublisher = true;
-        $this->newPublisherName = $this->publisherSearch;
-        $this->publisherResults = [];
-    }
-
-    public function cancelCreatePublisher()
-    {
-        $this->showNewPublisher = false;
-        $this->newPublisherName = '';
-    }
-
-    public function clearPublisher()
-    {
-        $this->selectedPublisher = null;
-        $this->publisher_id = null;
-        $this->publisherSearch = '';
-        $this->publisherResults = [];
-        $this->showNewPublisher = false;
-        $this->newPublisherName = '';
-    }
-
-    // Variant management - FIXED METHODS
+    // Variant management
     public function addVariant()
     {
         $this->validate([
@@ -384,24 +310,6 @@ class Edit extends Component
         $this->newVariant['sku'] = $sku;
     }
 
-    // New method for direct variant editing
-    public function updatedVariants($value, $key)
-    {
-        // Extract variant ID and field from the key
-        // Key format: "variants.0.price"
-        $parts = explode('.', $key);
-        
-        if (count($parts) === 3) {
-            $index = $parts[1];
-            $field = $parts[2];
-            $variantId = $this->variants[$index]['id'] ?? null;
-            
-            if ($variantId) {
-                $this->updateVariant($variantId, $field, $value);
-            }
-        }
-    }
-
     public function updateBook()
     {
         $this->validate([
@@ -409,7 +317,7 @@ class Edit extends Component
             'author_ids' => 'required|array|min:1',
             'author_ids.*' => 'exists:authors,id',
             'isbn' => 'nullable|string|max:100|unique:books,isbn,' . $this->book->id,
-            'publisher_id' => 'nullable|exists:publishers,id',
+            'publisher_name' => 'nullable|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'language' => 'required|string|max:50',
             'total_pages' => 'nullable|integer|min:1',
@@ -422,11 +330,21 @@ class Edit extends Component
             'additional_images.*' => 'nullable|image|max:5120',
         ]);
 
+        // Handle publisher - automatically create if doesn't exist
+        $publisher_id = null;
+        if (!empty($this->publisher_name)) {
+            $publisher = Publisher::firstOrCreate(
+                ['name' => trim($this->publisher_name)],
+                ['name' => trim($this->publisher_name)]
+            );
+            $publisher_id = $publisher->id;
+        }
+
         // Update book
         $this->book->update([
             'title' => $this->title,
             'isbn' => $this->isbn,
-            'publisher_id' => $this->publisher_id,
+            'publisher_id' => $publisher_id,
             'category_id' => $this->category_id,
             'language' => $this->language,
             'total_pages' => $this->total_pages,

@@ -7,11 +7,15 @@
                 <div>
                     <h1 class="text-2xl text-gray-800">Order Details</h1>
                     <p class="text-gray-600 mt-1">Order #{{ $order->order_number }}</p>
+                    <p class="text-sm text-blue-600 mt-1">
+                        Showing {{ $sellerItems->count() }} of {{ $order->orderItems->count() }} items (Your items only)
+                    </p>
                 </div>
                 
                 <div class="flex flex-col sm:flex-row gap-3">
                     <a wire:navigate href="{{ route('seller.order.manage') }}" 
                        class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-arrow-left"></i>
                         Back to Orders
                     </a>
                     
@@ -23,6 +27,14 @@
                             @case('completed') bg-green-50 border-green-300 text-green-800 @break
                             @case('canceled') bg-red-50 border-red-300 text-red-800 @break
                         @endswitch">
+                        <i class="fas 
+                            @switch($order->status)
+                                @case('pending') fa-clock @break
+                                @case('processing') fa-cog @break
+                                @case('completed') fa-check @break
+                                @case('canceled') fa-times @break
+                            @endswitch
+                        "></i>
                         {{ ucfirst($order->status) }}
                     </div>
                 </div>
@@ -37,48 +49,66 @@
                 <!-- Order Items Card -->
                 <div class="bg-white border border-gray-300 rounded">
                     <div class="px-4 py-3 border-b border-gray-300">
-                        <h2 class="text-lg text-gray-800">Order Items</h2>
+                        <h2 class="text-lg text-gray-800">Your Order Items</h2>
+                        <p class="text-sm text-gray-600">Items sold by you in this order</p>
                     </div>
                     
                     <div class="p-4">
+                        @if($sellerItems->count() > 0)
                         <div class="space-y-4">
-                            @foreach($order->orderItems as $item)
+                            @foreach($sellerItems as $item)
                             <div class="flex items-start gap-4 py-4 border-b border-gray-300 last:border-b-0">
                                 <!-- Book Image -->
                                 <div class="flex-shrink-0 w-16 h-20 bg-gray-200 rounded border border-gray-300 flex items-center justify-center">
-                                    @if($item->book && $item->book->cover_image)
-                                        <img src="{{ asset('storage/' . $item->book->cover_image) }}" 
+                                    @if($item->book && $item->book->images->count() > 0)
+                                        @php
+                                            $primaryImage = $item->book->images->where('is_primary', true)->first();
+                                            $firstImage = $item->book->images->first();
+                                            $image = $primaryImage ?? $firstImage;
+                                        @endphp
+                                        <img src="{{ $image->image_path }}" 
                                              alt="{{ $item->book_title }}" 
                                              class="w-full h-full object-cover rounded">
                                     @else
-                                        <span class="text-gray-400">No Image</span>
+                                        <span class="text-gray-400 text-xs text-center">No Image</span>
                                     @endif
                                 </div>
                                 
                                 <!-- Item Details -->
                                 <div class="flex-1 min-w-0">
-                                    <h3 class="text-gray-800 truncate">{{ $item->book_title }}</h3>
-                                    <p class="text-sm text-gray-600 mt-1">Quantity: {{ $item->quantity }}</p>
+                                    <h3 class="text-gray-800 font-medium">{{ $item->book_title }}</h3>
+                                    @if($item->book)
+                                        <p class="text-sm text-gray-600 mt-1">
+                                            Author: {{ $item->book->authors->pluck('name')->join(', ') }}
+                                        </p>
+                                    @endif
+                                    <p class="text-sm text-gray-600">Quantity: {{ $item->quantity }}</p>
                                     <div class="flex items-center gap-2 mt-2">
-                                        <span class="text-lg text-gray-800">
+                                        <span class="text-lg text-gray-800 font-semibold">
                                             ₹{{ number_format($item->book_price * $item->quantity, 2) }}
                                         </span>
-                                        {{-- @if($item->book_discount > 0)
-                                            <span class="text-sm text-green-600 line-through">
-                                                ₹{{ number_format($item->book_price * $item->quantity, 2) }}
+                                        @if($item->book_discount > 0)
+                                            <span class="text-sm text-green-600">
+                                                Saved ₹{{ number_format($item->book_discount * $item->quantity, 2) }}
                                             </span>
-                                        @endif --}}
+                                        @endif
                                     </div>
                                 </div>
                                 
                                 <!-- Subtotal -->
                                 <div class="text-right">
-                                    <p class="text-gray-800">₹{{ number_format($item->book_price * $item->quantity, 2) }}</p>
-                                    <p class="text-sm text-gray-500">each ₹{{ number_format($item->book_price, 2) }}</p>
+                                    <p class="text-gray-800 font-semibold">₹{{ number_format($item->subtotal, 2) }}</p>
+                                    <p class="text-sm text-gray-500">₹{{ number_format($item->book_price, 2) }} each</p>
                                 </div>
                             </div>
                             @endforeach
                         </div>
+                        @else
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+                            <p>No items found that belong to you in this order</p>
+                        </div>
+                        @endif
                     </div>
                 </div>
 
@@ -97,7 +127,7 @@
                         
                         @if($shippingAddress)
                         <div class="space-y-2">
-                            <p class="text-gray-800">{{ $shippingAddress['name'] ?? '' }}</p>
+                            <p class="text-gray-800 font-medium">{{ $shippingAddress['name'] ?? '' }}</p>
                             <p class="text-gray-700">{{ $shippingAddress['address_line1'] ?? '' }}</p>
                             @if(isset($shippingAddress['address_line2']) && $shippingAddress['address_line2'])
                                 <p class="text-gray-700">{{ $shippingAddress['address_line2'] }}</p>
@@ -109,7 +139,8 @@
                             </p>
                             <p class="text-gray-700">{{ $shippingAddress['country'] ?? '' }}</p>
                             <p class="text-gray-700 mt-2">
-                                Phone: {{ $shippingAddress['contact'] ?? '' }}
+                                <i class="fas fa-phone mr-2"></i>
+                                {{ $shippingAddress['contact'] ?? '' }}
                             </p>
                         </div>
                         @else
@@ -125,40 +156,46 @@
                 <!-- Order Summary Card -->
                 <div class="bg-white border border-gray-300 rounded">
                     <div class="px-4 py-3 border-b border-gray-300">
-                        <h2 class="text-lg text-gray-800">Order Summary</h2>
+                        <h2 class="text-lg text-gray-800">Your Order Summary</h2>
                     </div>
                     
                     <div class="p-4">
                         <div class="space-y-3">
                             <div class="flex justify-between">
-                                <span class="text-gray-600">Subtotal</span>
-                                <span class="text-gray-800">₹{{ number_format($subtotal) }}</span>
+                                <span class="text-gray-600">Your Subtotal</span>
+                                <span class="text-gray-800">₹{{ number_format($subtotal, 2) }}</span>
                             </div>
                             
                             @if($order->total_discount > 0)
                             <div class="flex justify-between text-green-600">
-                                <span>Discount</span>
-                                <span>-₹{{ number_format($order->total_discount, 2) }}</span>
+                                <span>Your Discount</span>
+                                <span>-₹{{ number_format(($order->total_discount * ($sellerItems->sum('quantity') / $order->orderItems->sum('quantity'))), 2) }}</span>
                             </div>
                             @endif
                             
                             @if($order->coupon_discount)
                             <div class="flex justify-between text-green-600">
                                 <span>Coupon Discount</span>
-                                <span>-₹{{ ($order->coupon_discount) }}</span>
+                                <span>-₹{{ number_format(($order->coupon_discount * ($sellerItems->sum('quantity') / $order->orderItems->sum('quantity'))), 2) }}</span>
                             </div>
                             @endif
                             
                             <div class="flex justify-between">
-                                <span class="text-gray-600">Shipping</span>
-                                <span class="text-gray-800">₹{{ number_format($order->shipping_charge, 2) }}</span>
+                                <span class="text-gray-600">Shipping Share</span>
+                                <span class="text-gray-800">₹{{ number_format(($order->shipping_charge * ($sellerItems->sum('quantity') / $order->orderItems->sum('quantity'))), 2) }}</span>
                             </div>
                             
                             <div class="border-t border-gray-300 pt-3 mt-3">
-                                <div class="flex justify-between text-lg">
-                                    <span class="text-gray-800">Total Amount</span>
+                                <div class="flex justify-between text-lg font-semibold">
+                                    <span class="text-gray-800">Your Total</span>
                                     <span class="text-blue-600">₹{{ number_format($total, 2) }}</span>
                                 </div>
+                            </div>
+
+                            <!-- Order Total Comparison -->
+                            <div class="text-xs text-gray-500 border-t pt-2 mt-2">
+                                <p>Full order total: ₹{{ number_format($order->total_amount, 2) }}</p>
+                                <p>Your share: {{ number_format(($total / $order->total_amount) * 100, 1) }}%</p>
                             </div>
                         </div>
                     </div>
@@ -173,7 +210,7 @@
                     <div class="p-4 space-y-3">
                         <div>
                             <label class="text-sm text-gray-600 block">Order Number</label>
-                            <p class="text-gray-800">{{ $order->order_number }}</p>
+                            <p class="text-gray-800 font-mono">{{ $order->order_number }}</p>
                         </div>
                         
                         <div>
@@ -190,7 +227,7 @@
                         @if($order->coupon)
                         <div>
                             <label class="text-sm text-gray-600 block">Coupon Used</label>
-                            <p class="text-gray-800">{{ $order->coupon->code }}</p>
+                            <p class="text-gray-800">{{ $order->coupon->coupon_code }}</p>
                         </div>
                         @endif
                     </div>
@@ -207,22 +244,22 @@
                             <button wire:click="updateStatus('pending')" 
                                     class="px-3 py-2 text-sm border rounded text-center transition-colors
                                            {{ $order->status === 'pending' ? 'bg-yellow-100 border-yellow-300 text-yellow-800' : 'border-gray-300 hover:bg-gray-50' }}">
-                                Pending
+                                <i class="fas fa-clock mr-1"></i>Pending
                             </button>
                             <button wire:click="updateStatus('processing')" 
                                     class="px-3 py-2 text-sm border rounded text-center transition-colors
                                            {{ $order->status === 'processing' ? 'bg-blue-100 border-blue-300 text-blue-800' : 'border-gray-300 hover:bg-gray-50' }}">
-                                Processing
+                                <i class="fas fa-cog mr-1"></i>Processing
                             </button>
                             <button wire:click="updateStatus('completed')" 
                                     class="px-3 py-2 text-sm border rounded text-center transition-colors
                                            {{ $order->status === 'completed' ? 'bg-green-100 border-green-300 text-green-800' : 'border-gray-300 hover:bg-gray-50' }}">
-                                Completed
+                                <i class="fas fa-check mr-1"></i>Completed
                             </button>
                             <button wire:click="updateStatus('canceled')" 
                                     class="px-3 py-2 text-sm border rounded text-center transition-colors
                                            {{ $order->status === 'canceled' ? 'bg-red-100 border-red-300 text-red-800' : 'border-gray-300 hover:bg-gray-50' }}">
-                                Canceled
+                                <i class="fas fa-times mr-1"></i>Canceled
                             </button>
                         </div>
                     </div>
@@ -239,7 +276,7 @@
                             <!-- Print Invoice Button -->
                             <a 
                                 wire:navigate 
-                                href="{{ route('order-invoice', $order->id) }}" 
+                                href="{{ route('seller.order.reciept',$order->id) }}" 
                                 class="group flex items-center justify-center gap-2 w-full px-4 py-2.5 
                                     text-sm font-medium text-blue-600 bg-white border border-blue-600 
                                     rounded-lg hover:bg-blue-50 hover:border-blue-700 
@@ -247,29 +284,21 @@
                                     transition-all duration-200"
                                 aria-label="Print invoice for order"
                             >
-                                <svg class="w-4 h-4 text-blue-600 group-hover:text-blue-700 transition-colors" 
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                                </svg>
+                                <i class="fas fa-print"></i>
                                 Print Invoice
                             </a>
 
-                            <!-- Send Email Button -->
+                            <!-- Contact Customer -->
                             <a 
-                                href="#" 
+                                href="mailto:{{ $order->user->email }}?subject=Order%20{{ $order->order_number }}" 
                                 class="group flex items-center justify-center gap-2 w-full px-4 py-2.5 
                                     text-sm font-medium text-green-600 bg-white border border-green-600 
                                     rounded-lg hover:bg-green-50 hover:border-green-700 
                                     focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 
                                     transition-all duration-200"
-                                aria-label="Send invoice via email">
-                                <svg class="w-4 h-4 text-green-600 group-hover:text-green-700 transition-colors" 
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                </svg>
-                                Send Email
+                                aria-label="Contact customer">
+                                <i class="fas fa-envelope"></i>
+                                Contact
                             </a>
                         </div>
                     </div>

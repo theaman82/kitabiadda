@@ -10,6 +10,7 @@ use App\Models\BookVariant;
 use App\Models\Category;
 use App\Models\Publisher;
 use Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -76,7 +77,7 @@ class AddBook extends Component
             'price' => 'required|numeric|min:0.01',
             'condition' => 'required|in:new,old',
             'quantity' => 'required|integer|min:1',
-            'sku' => 'required|string|max:255|unique:book_variants,sku',
+            'sku' => 'required|string|max:255',
             'is_draft' => 'boolean',
         ];
 
@@ -97,7 +98,7 @@ class AddBook extends Component
             'height' => 'nullable|numeric|min:0',
             'width' => 'nullable|numeric|min:0',
             'weight' => 'nullable|numeric|min:0',
-            'images' => 'required|array|min:1|max:4',
+            'images' => 'nullable|array|max:4',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:5120',
         ];
 
@@ -467,7 +468,6 @@ class AddBook extends Component
         } while (BookVariant::where('sku', $sku)->exists());
 
         $this->sku = $sku;
-        $this->validateOnly('sku', $this->rules());
     }
 
     // Step navigation methods
@@ -525,112 +525,188 @@ class AddBook extends Component
     // Submit method
     public function submit()
     {
-        $validated = $this->validate($this->rules());
-
-        if ($validated['mrp'] !== null && (float) $validated['mrp'] < (float) $validated['price']) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'mrp' => 'MRP must be greater than or equal to the selling Price.',
-            ]);
-        }
-
-        if (empty($this->sku)) {
-            $this->generateSku();
-        }
-
-        // Handle publisher
-        $publisher = null;
-        if ($this->selectedPublisher) {
-            $publisher = $this->selectedPublisher;
-        } elseif ($this->publisherSearch) {
-            $publisher = Publisher::firstOrCreate([
-                'name' => trim($this->publisherSearch),
-            ]);
-        }
-
-        // Check if we should create a new book or use existing one
-        $useExistingBook = $this->isExistingBook && !$this->hasModifiedFields;
+        DB::beginTransaction();
         
-        if ($useExistingBook && $this->selectedExistingBook) {
-            // Use existing book without modifications
-            $book = $this->selectedExistingBook;
-        } else {
-            // Create new book (either completely new or modified from existing)
-            $book = Book::create([
+        try {
+            \Log::info('Starting book submission process', [
                 'title' => $this->title,
-                'slug' => $this->slug,
-                'category_id' => $this->category_id,
-                'edition' => $this->edition,
-                'publisher_id' => $publisher?->id,
-                'language' => $this->language,
-                'total_pages' => $this->total_pages,
-                'isbn' => $this->isbn,
-                'description' => $this->description,
-                'height' => $this->height,
-                'width' => $this->width,
-                'weight' => $this->weight,
+                'isExistingBook' => $this->isExistingBook,
+                'hasModifiedFields' => $this->hasModifiedFields
             ]);
 
-            // Attach authors to new book
-            $book->authors()->attach($this->author_ids);
+            $validated = $this->validate($this->rules());
 
-            // Upload and save images for new book
-            if ($this->images && is_array($this->images)) {
-                $imageUrls = [];
-                $imageFileIds = [];
+            if ($validated['mrp'] !== null && (float) $validated['mrp'] < (float) $validated['price']) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'mrp' => 'MRP must be greater than or equal to the selling Price.',
+                ]);
+            }
 
-                foreach ($this->images as $image) {
-                    try {
-                        $uploadResult = ImageKitHelper::uploadImage(
-                            $image,
-                            'Kitabiadda/books/'
-                        );
+            if (empty($this->sku)) {
+                $this->generateSku();
+            }
 
-                        if ($uploadResult) {
-                            $imageUrls[] = $uploadResult['url'];
-                            $imageFileIds[] = $uploadResult['fileId'];
-                        } else {
-                            $this->dispatch('error', message: 'Image Upload Failed');
-                            return;
-                        }
-                    } catch (\Exception $e) {
-                        \Log::error('Image upload error: '.$e->getMessage());
-                        $this->dispatch('error', message: 'Image upload failed: '.$e->getMessage());
-                        return;
-                    }
+            // Handle publisher
+            $publisher = null;
+            if ($this->selectedPublisher) {
+                $publisher = $this->selectedPublisher;
+            } elseif ($this->publisherSearch) {
+                $publisher = Publisher::firstOrCreate([
+                    'name' => trim($this->publisherSearch),
+                ]);
+                \Log::info('Publisher created/retrieved', ['publisher_id' => $publisher->id]);
+            }
+
+            // Check if we should create a new book or use existing one
+            $useExistingBook = $this->isExistingBook && !$this->hasModifiedFields;
+            
+            if ($useExistingBook && $this->selectedExistingBook) {
+                $book = $this->selectedExistingBook;
+                \Log::info('Using existing book', ['book_id' => $book->id]);
+            } else {
+                \Log::info('Creating new book', [
+                    'title' => $this->title,
+                    'category_id' => $this->category_id,
+                    'publisher_id' => $publisher?->id
+                ]);
+
+                $bookData = [
+                    'title' => $this->title,
+                    'slug' => $this->slug,
+                    'category_id' => $this->category_id,
+                    'edition' => $this->edition,
+                    'publisher_id' => $publisher?->id,
+                    'language' => $this->language,
+                    'total_pages' => $this->total_pages ? (int) $this->total_pages : null,
+                    'isbn' => $this->isbn,
+                    'description' => $this->description,
+                    'height' => $this->height ? (float) $this->height : null,
+                    'width' => $this->width ? (float) $this->width : null,
+                    'weight' => $this->weight ? (float) $this->weight : null,
+                    'is_draft' => $this->is_draft,
+                ];
+
+                \Log::info('Book data prepared', $bookData);
+
+                $book = Book::create($bookData);
+                \Log::info('Book created successfully', ['book_id' => $book->id]);
+
+                // Attach authors to new book
+                if (count($this->author_ids) > 0) {
+                    $book->authors()->attach($this->author_ids);
+                    \Log::info('Authors attached', ['author_ids' => $this->author_ids]);
                 }
 
-                foreach ($imageUrls as $index => $imageUrl) {
-                    Book_images::create([
-                        'book_id' => $book->id,
-                        'image_path' => $imageUrl,
-                        'image_file_id' => $imageFileIds[$index] ?? null,
-                        'is_primary' => $index === 0,
-                    ]);
+                // Upload and save images for new book
+                if ($this->images && is_array($this->images) && count($this->images) > 0) {
+                    \Log::info('Processing images', ['count' => count($this->images)]);
+                    $imageUrls = [];
+                    $imageFileIds = [];
+
+                    foreach ($this->images as $index => $image) {
+                        try {
+                            \Log::info('Uploading image', [
+                                'index' => $index,
+                                'name' => $image->getClientOriginalName(),
+                                'size' => $image->getSize()
+                            ]);
+                            
+                            $uploadResult = ImageKitHelper::uploadImage(
+                                $image,
+                                'Kitabiadda/books/'
+                            );
+
+                            if ($uploadResult && isset($uploadResult['url']) && isset($uploadResult['fileId'])) {
+                                $imageUrls[] = $uploadResult['url'];
+                                $imageFileIds[] = $uploadResult['fileId'];
+                                \Log::info('Image uploaded successfully', [
+                                    'url' => $uploadResult['url'],
+                                    'fileId' => $uploadResult['fileId']
+                                ]);
+                            } else {
+                                \Log::error('Image upload failed - invalid response', ['result' => $uploadResult]);
+                                throw new \Exception('Image Upload Failed: Invalid response from image service');
+                            }
+                        } catch (\Exception $e) {
+                            \Log::error('Image upload error: '.$e->getMessage(), ['trace' => $e->getTraceAsString()]);
+                            throw new \Exception('Image upload failed: '.$e->getMessage());
+                        }
+                    }
+
+                    // Save images to database
+                    foreach ($imageUrls as $index => $imageUrl) {
+                        try {
+                            Book_images::create([
+                                'book_id' => $book->id,
+                                'image_path' => $imageUrl,
+                                'image_file_id' => $imageFileIds[$index],
+                                'is_primary' => $index === 0,
+                            ]);
+                            \Log::info('Book image saved to database', [
+                                'book_id' => $book->id,
+                                'image_url' => $imageUrl
+                            ]);
+                        } catch (\Exception $e) {
+                            \Log::error('Failed to save book image to database: '.$e->getMessage());
+                            throw new \Exception('Failed to save book images to database');
+                        }
+                    }
+                } else {
+                    \Log::info('No images to process for new book');
                 }
             }
+
+            // Create book variant
+            \Log::info('Creating book variant', [
+                'book_id' => $book->id,
+                'sku' => $this->sku,
+                'price' => $this->price,
+                'quantity' => $this->quantity
+            ]);
+
+            $bookVariant = BookVariant::create([
+                'book_id' => $book->id,
+                'condition' => $this->condition,
+                'price' => $this->price,
+                'quantity' => $this->quantity,
+                'sold_by' => Auth::id(),
+                'sku' => $this->sku,
+                'mrp' => $this->mrp ?: null,
+                'status' => $this->is_draft ? 'inactive' : 'active',
+            ]);
+
+            \Log::info('Book variant created successfully', ['variant_id' => $bookVariant->id]);
+
+            DB::commit();
+
+            $message = $useExistingBook ? 
+                'Book variant added successfully!' : 
+                'Book '.($this->is_draft ? 'saved as draft' : 'added').' successfully!';
+
+            \Log::info('Book submission completed successfully', ['message' => $message]);
+
+            $this->dispatch('notify', message: $message);
+            $this->reset();
+            $this->currentStep = 1;
+
+            return redirect()->route('seller.books.list');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Book creation failed: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'data' => [
+                    'title' => $this->title,
+                    'isExistingBook' => $this->isExistingBook,
+                    'hasModifiedFields' => $this->hasModifiedFields,
+                    'sku' => $this->sku,
+                    'category_id' => $this->category_id,
+                ]
+            ]);
+            
+            $this->dispatch('error', message: 'Failed to create book: ' . $e->getMessage());
+            session()->flash('error', 'Failed to create book: ' . $e->getMessage());
         }
-
-        // Create book variant with sold_by field
-        $bookVariant = BookVariant::create([
-            'book_id' => $book->id,
-            'condition' => $this->condition,
-            'price' => $this->price,
-            'quantity' => $this->quantity,
-            'sold_by' => Auth::id(), // Seller is stored in variant now
-            'sku' => $this->sku,
-            'mrp' => $this->mrp ?: null,
-            'status' => $this->is_draft ? 'inactive' : 'active',
-        ]);
-
-        $message = $useExistingBook ? 
-            'Book variant added successfully!' : 
-            'Book '.($this->is_draft ? 'saved as draft' : 'added').' successfully!';
-
-        $this->dispatch('notify', message: $message);
-        $this->reset();
-        $this->currentStep = 1;
-
-        return redirect()->route('seller.books.list');
     }
 
     #[Layout('components.layouts.seller')]
