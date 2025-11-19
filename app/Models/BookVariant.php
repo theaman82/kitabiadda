@@ -30,4 +30,5 @@ class BookVariant extends Model
         return $this->belongsTo(User::class, 'sold_by');
     }
     
+    
 }

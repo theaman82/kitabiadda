@@ -90,7 +90,6 @@
                                         </div>
                                     @endif
                                 </div>
-
                                 <!-- Search Results -->
                                 @if ($authorSearch && count($searchResults) > 0)
                                     <div class="border border-[#A1C2BD] rounded-lg mb-3 max-h-48 overflow-y-auto">
@@ -109,7 +108,6 @@
                                         <i class="fas fa-search mr-2"></i>No authors found for "{{ $authorSearch }}"
                                     </div>
                                 @endif
-
                                 <!-- Selected Authors -->
                                 @if (count($selectedAuthors) > 0)
                                     <div class="mb-3">
@@ -156,111 +154,26 @@
                                 <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
                             @enderror
                         </div>
-
+                        <!-- Publisher Field - Simplified -->
                         <div>
                             <label class="block text-sm font-medium text-[#708993] mb-1">Publisher</label>
-                            <div class="space-y-2">
-                                <!-- Search Input -->
-                                <div class="relative">
-                                    <input type="text" wire:model.live="publisherSearch"
-                                        placeholder="Search or type to create new publisher..."
-                                        class="w-full px-4 py-2 border border-[#A1C2BD] rounded-lg focus:ring-2 focus:ring-[#19183B] focus:outline-none transition-all duration-300">
+                            <input type="text" list="publisherList" wire:model="publisher_name"
+                                placeholder="Type publisher name (e.g., Lucent, Kiran) - new publishers will be created automatically"
+                                class="w-full px-4 py-2 border border-[#A1C2BD] rounded-lg focus:ring-2 focus:ring-[#19183B] focus:outline-none transition-all duration-300">
 
-                                    @if ($publisherSearch)
-                                        <button type="button" wire:click="clearPublisher"
-                                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                        </button>
-                                    @else
-                                        <div class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-                                            <i class="fas fa-search"></i>
-                                        </div>
-                                    @endif
-                                </div>
+                            <!-- Datalist for existing publishers -->
+                            <datalist id="publisherList">
+                                @foreach ($publishers as $publisher)
+                                    <option value="{{ $publisher->name }}">
+                                @endforeach
+                            </datalist>
 
-                                <!-- Search Results -->
-                                @if ($publisherSearch && count($publisherResults) > 0 && !$showNewPublisher)
-                                    <div class="border border-[#A1C2BD] rounded-lg max-h-48 overflow-y-auto">
-                                        @foreach ($publisherResults as $publisher)
-                                            <div class="p-3 hover:bg-[#E7F2EF] cursor-pointer border-b border-[#A1C2BD] last:border-b-0 transition-colors duration-200"
-                                                wire:click="selectPublisher({{ $publisher->id }})">
-                                                <div class="flex justify-between items-center">
-                                                    <span
-                                                        class="text-[#19183B] font-medium">{{ $publisher->name }}</span>
-                                                    <i class="fas fa-check text-[#19183B] text-sm"></i>
-                                                </div>
-                                            </div>
-                                        @endforeach
+                            <p class="text-xs text-[#708993] mt-1 flex items-center">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Type to search existing publishers or enter a new one
+                            </p>
 
-                                        <!-- Create New Publisher Option -->
-                                        <div class="p-3 hover:bg-[#E7F2EF] cursor-pointer border-t border-[#A1C2BD] bg-[#F8FDFB]"
-                                            wire:click="showCreatePublisher">
-                                            <div class="flex justify-between items-center">
-                                                <span class="text-[#19183B] font-medium">Create
-                                                    "{{ $publisherSearch }}"</span>
-                                                <i class="fas fa-plus text-[#19183B] text-sm"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-
-                                <!-- Create New Publisher Form -->
-                                @if ($showNewPublisher)
-                                    <div class="border border-[#A1C2BD] rounded-lg p-4 bg-[#F8FDFB]">
-                                        <div class="flex items-center gap-2 mb-3">
-                                            <i class="fas fa-plus-circle text-green-600"></i>
-                                            <span class="text-sm font-medium text-[#19183B]">Create New
-                                                Publisher</span>
-                                        </div>
-
-                                        <div class="flex gap-2">
-                                            <input type="text" wire:model="newPublisherName"
-                                                placeholder="Enter publisher name"
-                                                class="flex-1 border border-[#A1C2BD] rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#19183B] focus:outline-none transition-all duration-300">
-
-                                            <button type="button" wire:click="createNewPublisher"
-                                                class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all text-sm font-medium">
-                                                Create
-                                            </button>
-
-                                            <button type="button" wire:click="cancelCreatePublisher"
-                                                class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-all text-sm font-medium">
-                                                Cancel
-                                            </button>
-                                        </div>
-
-                                        @error('newPublisherName')
-                                            <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                                        @enderror
-                                    </div>
-                                @endif
-
-                                <!-- Selected Publisher Display -->
-                                @if ($selectedPublisher)
-                                    <div class="bg-[#E7F2EF] border border-[#A1C2BD] rounded-lg p-3">
-                                        <div class="flex justify-between items-center">
-                                            <div class="flex items-center gap-2">
-                                                <i class="fas fa-check-circle text-green-600"></i>
-                                                <span
-                                                    class="text-[#19183B] font-medium">{{ $selectedPublisher->name }}</span>
-                                            </div>
-                                            <button type="button" wire:click="clearPublisher"
-                                                class="text-red-500 hover:text-red-700 transition-colors cursor-pointer duration-200 w-6 h-6 flex items-center justify-center">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
-                            @error('publisher_id')
+                            @error('publisher_name')
                                 <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
                             @enderror
                         </div>

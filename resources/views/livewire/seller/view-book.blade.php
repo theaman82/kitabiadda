@@ -18,27 +18,13 @@
                     <i class="fas fa-arrow-left"></i>
                     Back to Books
                 </a>
-
-                @if (!$editing)
-                    <button wire:click="startEditing"
-                        class="px-4 py-2.5 bg-[#19183B] text-white rounded-lg hover:bg-[#2a2852] transition-all duration-300 font-medium flex items-center gap-2">
+                <a wire:navigate href="{{ route('seller.books.edit', $book->slug) }}"
+                     class="px-4 py-2.5 bg-[#19183B] text-white rounded-lg hover:bg-[#2a2852] transition-all duration-300 font-medium flex items-center gap-2">
                         <i class="fas fa-edit"></i>
                         Edit Book
-                    </button>
-                @else
-                    <div class="flex gap-2">
-                        <button wire:click="save"
-                            class="px-4 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-300 font-medium flex items-center gap-2">
-                            <i class="fas fa-save"></i>
-                            Save Changes
-                        </button>
-                        <button wire:click="cancel"
-                            class="px-4 py-2.5 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-all duration-300 font-medium flex items-center gap-2">
-                            <i class="fas fa-times"></i>
-                            Cancel
-                        </button>
-                    </div>
-                @endif
+                </a>
+
+             
             </div>
         </div>
 

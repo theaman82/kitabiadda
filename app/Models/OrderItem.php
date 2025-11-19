@@ -43,4 +43,11 @@ class OrderItem extends Model
             'id' // Local key on books table
         );
     }
+  
+
+    // This gets the book variants for this order item
+    public function bookVariants()
+    {
+        return $this->hasMany(BookVariant::class, 'book_id', 'book_id');
+    }
 }

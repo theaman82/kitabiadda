@@ -45,7 +45,8 @@ class Dashboard extends Component
             ->latest()
             ->take(5)
             ->get();
-        $this->stockAlerts = Book::all();
+        $this->stockAlerts = Book::with(['bookVariants' => function($query) {
+    }])->get();
 
      $test=  $this->topSellingBooks = Cache::remember('top_selling_books', 60, function () {
     return Book::query()
